@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solaris façade control</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#1d1d1d,#e9e7e2);--mute:light-dark(#6b6b66,#a3a19b);--rule:light-dark(#d9d6cf,#34373a);--panel:light-dark(#f6f4ef,#1b1e21);
+--clear:light-dark(#ece9e1,#2a2d30);--fins:light-dark(#cbdcea,#3b5468);--glare:#c4553a;--down:light-dark(#3a3a3a,#8d8d8d);--accent:#2E5F7F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Crimson Pro",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
+h1{font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:72ch}
+.ctl{display:flex;flex-wrap:wrap;gap:18px 28px;margin:0 0 16px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp>span{font-size:14px;color:var(--mute);font-style:italic}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:16px;min-height:40px;padding:4px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--glare);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);align-items:start}
+.strip svg{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}
+.strip text{font-family:"Crimson Pro",Georgia,serif;fill:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.fig{border-top:1px solid var(--ink);padding:10px 0 8px}
+.big{font-weight:600;font-size:clamp(34px,4.4vw,48px);line-height:1;white-space:nowrap}
+.lab{color:var(--mute);font-size:15px;font-style:italic}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--rule);padding:7px 0}
+.row b{font-weight:600;font-size:21px;white-space:nowrap}
+.hour{background:var(--panel);padding:12px 14px;margin-top:14px;min-height:250px}
+.hour h3{margin:0 0 4px;font-weight:600;font-size:19px}
+.hour .st{font-weight:600}
+.hour dl{display:grid;grid-template-columns:8.5em 1fr;gap:2px 10px;margin:8px 0 0;font-size:16px}
+.hour dt{color:var(--mute)}.hour dd{margin:0}
+.cmp{margin-top:26px}
+.cmp table{border-collapse:collapse;width:100%;max-width:760px;font-size:16px}
+.cmp th,.cmp td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp thead th{font-weight:400;color:var(--mute);font-style:italic;border-bottom:1px solid var(--ink)}
+.cmp tr.on td{font-weight:600}
+.note{font-size:14px;color:var(--mute);max-width:100ch;border-top:1px solid var(--rule);padding-top:12px;margin-top:22px}
+.note p{margin:0 0 8px}
+a{color:var(--accent)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<section class="band">
+<h1>Solaris façade control</h1>
+<p class="sub">A year of working hours at the window of a Solaris office, east, south or west. Choose how the external fins move and who works the blinds; the year redraws, and every hour can be read.</p>
+
+<div class="ctl">
+ <div class="grp"><span>Façade</span><div class="seg" id="fac" role="group" aria-label="Façade">
+  <button data-v="East" aria-pressed="true">east · 32 fins</button><button data-v="South">south · storey projections</button><button data-v="West">west · 11 fins</button></div></div>
+ <div class="grp"><span>Fins</span><div class="seg" id="fin" role="group" aria-label="Fins">
+  <button data-v="none">no fins</button><button data-v="fixed" aria-pressed="true">fixed</button><button data-v="sky">follow sky data</button><button data-v="sensor">glare sensor</button></div></div>
+ <div class="grp"><span>Blinds</span><div class="seg" id="bl" role="group" aria-label="Blinds">
+  <button data-v="people" aria-pressed="true">people</button><button data-v="auto">automated</button></div></div>
+</div>
+
+<div class="wrap">
+ <div>
+  <div class="strip" id="strip"></div>
+  <div class="key">
+   <span><i class="sw" style="background:var(--clear);border:1px solid var(--rule)"></i>clear view</span>
+   <span><i class="sw" style="background:var(--fins)"></i>fins out, view partly kept</span>
+   <span><i class="sw" style="background:var(--glare)"></i>glare, DGP above 0.35</span>
+   <span><i class="sw" style="background:var(--down)"></i>blinds down</span>
+  </div>
+  <div class="cmp"><table id="cmp"></table></div>
+ </div>
+ <aside>
+  <div class="fig"><div class="big" id="fUp">–</div><div class="lab">of working hours with blinds up</div></div>
+  <div class="row"><b id="fGl">–</b><span class="lab">hours of glare at the desk</span></div>
+  <div class="row"><b id="fDn">–</b><span class="lab">hours with blinds down</span></div>
+  <div class="row"><b id="fRt">–</b><span class="lab">hours with the fins folded away</span></div>
+  <div class="hour" id="hour" aria-live="polite"><h3>Point at an hour</h3><div class="lab">The sun, the glare at the desk with and without fins, and what the fins and blinds do.</div></div>
+ </aside>
+</div>
+
+<div class="note">
+ <p><b>Glare.</b> Hourly daylight glare probability (DGP) from annual Radiance runs of a test office (8.4 × 7.2 × 3.5 m) on each façade, eye at 1.2 m facing the window, once without and once with the design shading; Seoul TMYx 2009–2023 weather. Working hours are weekdays 09:00–18:00 (2,296 h).</p>
+ <p><b>Rules.</b> Fins follow sky data: out when the sun faces the façade and direct radiation exceeds 120 W/m². Glare sensor: out when the unshaded DGP would exceed 0.35. People: blinds come down when DGP exceeds 0.40 and stay down until the next morning. Automated: blinds are down only in hours above 0.40. Retracted fins are taken to give the unshaded result.</p>
+ <p>From the studio project Solaris Timber Tower (Dankook University, fall 2025). Page scripted with an AI coding assistant (Claude, Anthropic); questions, data choices and checks by the author. <a href="../">All pages</a></p>
+</div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let D=null,S={fac:'East',fin:'fixed',bl:'people'};
+const NAMES={none:'no fins',fixed:'fixed fins',sky:'fins follow sky data',sensor:'fins on a glare sensor'};
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+function dateOf(d){let m=0;while(d>=ML[m]){d-=ML[m];m++}return (d+1)+' '+MN[m]}
+// row: [day, hour, dgpUnshaded, dgpFins, sunFaces, alt, az, dni]
+function run(rows,fin,bl){
+ const out=[];let st=false,last=-1,up=0,gl=0,dn=0,rt=0;
+ for(const r of rows){
+  const dep=fin==='fixed'?true:fin==='none'?false:fin==='sky'?r[4]===1:r[2]>0.35;
+  const dg=dep?r[3]:r[2];
+  let down;
+  if(bl==='people'){if(r[0]!==last){st=false;last=r[0]}if(!st&&dg>0.40)st=true;down=st}else down=dg>0.40;
+  const cat=down?'down':dg>0.35?'glare':dep?'fins':'clear';
+  if(down)dn++;else up++; if(!down&&dg>0.35)gl++; if(!dep)rt++;
+  out.push({dep,dg,down,cat});
+ }
+ return {out,up,gl,dn,rt,n:rows.length}
+}
+const COL={clear:'var(--clear)',fins:'var(--fins)',glare:'var(--glare)',down:'var(--down)'};
+function draw(){
+ const rows=D.fac[S.fac],R=run(rows,S.fin,S.bl);
+ const days=[...new Set(rows.map(r=>r[0]))],di=new Map(days.map((d,i)=>[d,i]));
+ const CW=3.4,CH=22,X0=34,Y0=22,W=X0+days.length*CW+4,H=Y0+9*CH+4;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Working hours over a year, ${S.fac} façade">`;
+ let acc=0;MN.forEach((m,i)=>{const d0=days.findIndex(d=>d>=acc);if(d0>=0){s+=`<text x="${X0+d0*CW+2}" y="14" font-size="13">${m.slice(0,3)}</text>`;if(i)s+=`<line x1="${X0+d0*CW}" x2="${X0+d0*CW}" y1="18" y2="${H-2}" stroke="var(--ink)" stroke-width="0.5"/>`}acc+=ML[i]});
+ for(let h=9;h<18;h+=2)s+=`<text x="${X0-6}" y="${Y0+(h-9)*CH+15}" font-size="13" text-anchor="end">${String(h).padStart(2,'0')}</text>`;
+ rows.forEach((r,i)=>{const e=R.out[i];s+=`<rect data-i="${i}" x="${(X0+di.get(r[0])*CW).toFixed(1)}" y="${Y0+(Math.floor(r[1])-9)*CH}" width="${CW}" height="${CH-0.6}" fill="${COL[e.cat]}"/>`});
+ s+=`<rect id="hl" x="-50" y="-50" width="${CW+1}" height="${CH}" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg>`;
+ $('strip').innerHTML=s;
+ $('fUp').textContent=Math.round(100*R.up/R.n)+' %';$('fGl').textContent=R.gl.toLocaleString('en')+' h';$('fDn').textContent=R.dn.toLocaleString('en')+' h';$('fRt').textContent=R.rt.toLocaleString('en')+' h';
+ const svg=$('strip').querySelector('svg'),pick=ev=>{const t=ev.target.closest('rect[data-i]');if(t)show(+t.dataset.i,t,rows,R)};
+ svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);
+ // comparison of all rules for this façade
+ let t='<thead><tr><th>'+S.fac+' façade</th><th>blinds up</th><th>glare</th><th>blinds down</th><th>fins folded</th></tr></thead><tbody>';
+ for(const f of ['none','fixed','sky','sensor'])for(const b of ['people','auto']){const q=run(rows,f,b);t+=`<tr class="${f===S.fin&&b===S.bl?'on':''}"><td>${NAMES[f]}, ${b==='people'?'people':'automated'} blinds</td><td>${Math.round(100*q.up/q.n)} %</td><td>${q.gl} h</td><td>${q.dn} h</td><td>${q.rt} h</td></tr>`}
+ $('cmp').innerHTML=t+'</tbody>';
+}
+function show(i,t,rows,R){
+ const r=rows[i],e=R.out[i],hl=$('hl');hl.setAttribute('x',(+t.getAttribute('x')-0.5).toFixed(1));hl.setAttribute('y',t.getAttribute('y'));
+ const lab={clear:'clear view',fins:'fins out, view partly kept',glare:'glare at the desk',down:'blinds down'}[e.cat];
+ const why=S.fin==='fixed'?'fixed':S.fin==='none'?'no fins':S.fin==='sky'?(r[4]?'sun on the façade, '+r[7]+' W/m² direct':'sun not on the façade'):(r[2]>0.35?'sensor reads glare':'sensor reads no glare');
+ $('hour').innerHTML=`<h3>${dateOf(r[0])}, ${String(Math.floor(r[1])).padStart(2,'0')}:30</h3><div class="st" style="color:${e.cat==='glare'?'var(--glare)':'var(--ink)'}">${lab}</div>
+ <dl><dt>sun</dt><dd>${r[5]>0?r[5].toFixed(0)+'° up, from '+r[6].toFixed(0)+'°':'below the horizon'}</dd>
+ <dt>DGP, no fins</dt><dd>${r[2].toFixed(2)}</dd><dt>DGP, fins out</dt><dd>${r[3].toFixed(2)}</dd>
+ <dt>fins</dt><dd>${e.dep?'out':'folded'} — ${why}</dd>
+ <dt>blinds</dt><dd>${e.down?'down':'up'}${S.bl==='people'&&e.down&&e.dg<=0.40?' — left down since earlier in the day':''}</dd></dl>`;
+}
+function seg(id,key){const g=$(id);g.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S[key]=b.dataset.v;draw();$('hour').innerHTML='<h3>Point at an hour</h3><div class="lab">The sun, the glare at the desk with and without fins, and what the fins and blinds do.</div>'})}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;seg('fac','fac');seg('fin','fin');seg('bl','bl');draw()});
+</script>
+</body></html>
