@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air in motion</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#1d1d1d,#e9e7e2);--mute:light-dark(#6b6b66,#a3a19b);--rule:light-dark(#d9d6cf,#34373a);--panel:light-dark(#f6f4ef,#1b1e21);--accent:#2E5F7F;--red:#c4553a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Crimson Pro",Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
+h1{font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:74ch}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px;margin:0 0 14px;align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp>span{font-size:14px;color:var(--mute);font-style:italic}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.play{font:inherit;font-size:16px;min-height:40px;padding:4px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button[hidden]{display:none}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px;max-width:1100px}
+.cases .fam{font-size:14px;color:var(--mute);font-style:italic;margin-top:4px}
+.cases .seg{gap:4px}
+.cases button{font-size:15px;min-height:36px;padding:2px 9px}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);align-items:start}
+.stage{position:relative;width:100%;background:var(--panel)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.timebar{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.timebar input{width:min(380px,55vw);accent-color:var(--ink)}
+.timebar output{font-weight:600;min-width:7em}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--mute);margin-top:10px;align-items:center}
+.ramp{display:inline-block;width:160px;height:10px;vertical-align:-1px;margin:0 6px}
+.fig{border-top:1px solid var(--ink);padding:10px 0 8px}
+.big{font-weight:600;font-size:clamp(32px,4vw,44px);line-height:1;white-space:nowrap}
+.lab{color:var(--mute);font-size:15px;font-style:italic}
+.row{display:grid;grid-template-columns:minmax(6em,auto) minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--rule);padding:7px 0}
+.row b{font-weight:600;font-size:20px;white-space:nowrap}
+.probe{background:var(--panel);padding:12px 14px;margin-top:14px;min-height:120px}
+.probe h3{margin:0 0 4px;font-weight:600;font-size:18px}
+.note{font-size:14px;color:var(--mute);max-width:100ch;border-top:1px solid var(--rule);padding-top:12px;margin-top:22px}
+.note p{margin:0 0 8px}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+.sq{display:inline-block;width:14px;height:14px;margin-right:3px;vertical-align:-2px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.play{display:none}}
+</style></head><body>
+<section class="band">
+<h1>Air in motion</h1>
+<p class="sub">Particles carried by computed airflow: the stack through the Solaris atrium, and the wind through the New Era factory in plan and section. Every trace follows a velocity field from the CFD runs behind the portfolio.</p>
+<div class="ctl">
+ <div class="grp"><span>View</span><div class="seg" id="view" role="group" aria-label="View">
+  <button data-v="sol" aria-pressed="true">Solaris, atrium section</button><button data-v="nep">New Era, plan at 1.1 m</button><button data-v="nes">New Era, long section</button><button data-v="nex">New Era, cross section</button></div></div>
+ <div class="grp" id="gsol"><span>Design</span><div class="seg" id="csol" role="group" aria-label="Solaris design">
+  <button data-v="S1">floors shut off, roof closed</button><button data-v="S2">floors open to the atrium, roof closed</button><button data-v="S3">floors shut off, roof open</button><button data-v="S4">floors open, roof open</button><button data-v="A">equal inlets, small roof outlet</button><button data-v="B" aria-pressed="true">graded inlets, chimney</button></div></div>
+ <div class="grp" id="gne" hidden><span>Factory case</span><div id="cne" role="group" aria-label="New Era case" class="cases"></div></div>
+ <div class="grp" id="gwd" hidden><span>Wind</span><div class="seg" id="wd" role="group" aria-label="Wind direction">
+  <button data-v="SW" aria-pressed="true">south-west</button><button data-v="NW">north-west</button></div></div>
+</div>
+<div class="wrap">
+ <div>
+  <div class="stage" id="stage"><canvas id="bg"></canvas><canvas id="fx"></canvas><canvas id="ov"></canvas></div>
+  <div class="timebar">
+   <button class="play" id="play" aria-pressed="true">pause</button>
+   <span id="tgrp"><label for="t" class="lab">simulated time</label> <input type="range" id="t" min="0" max="2280" step="10" value="2280"> <output id="tout"></output></span>
+   <span class="lab" id="speedl"></span>
+  </div>
+  <div class="key" id="key"></div>
+ </div>
+ <aside>
+  <div class="fig"><div class="big" id="f1">–</div><div class="lab" id="f1l"></div></div>
+  <div id="rows"></div>
+  <div class="probe" id="probe" aria-live="polite"><h3>Point at the air</h3><div class="lab">Speed at that spot; in the Solaris section also the air temperature.</div></div>
+ </aside>
+</div>
+<div class="note" id="note"></div>
+<div class="note">
+ <p><b>Solaris.</b> Two-dimensional transient CFD of the tower section (OpenFOAM, buoyant RANS, k–ε): 17 office floors either side of a central atrium, each floor heated at 15.2 kW and fed through a façade inlet slot. The first four runs test the section itself over 90 minutes: offices shut off from the atrium or open to it, and the atrium roof closed or open. The last two test the openings over 40 minutes: <i>equal inlets, small roof outlet</i> gives every floor the same slot and a 3 m roof opening; <i>graded inlets, chimney</i> grows the slots from 1.8 to 8.0 m² up the tower and ends the atrium in a 9 m outlet with an 8.4 m chimney. Fields every 120 s (240 s for the 90-minute runs), resampled to a 0.4 m grid; one stored step of the second run could not be read and is skipped. Arrows at the façade: net air entering each floor at the end of the run, red where it leaves.</p>
+ <p><b>New Era.</b> Steady three-dimensional CFD of the Iljin factory and its neighbours (OpenFOAM 5, simpleFoam, RNG k–ε, about 2.5 million cells). Inflow 2.64 m/s at 10 m with a log profile (z₀ 0.1 m), from the south-west or the north-west. Most cases are the thesis's common-condition runs (3,000 iterations); those marked * are earlier runs (2,000 iterations) and are best read against each other. A is the existing shed; B a central mass with a flat roof under a 42.5 × 24 m roof opening; C the final design with curved hoods and arched openings. RC, RG, RI, RPc and RPo put different roof volumes of equal size on C. D and TL spread the housing over six blocks or gather it in one strip at the road end. Ao opens the sawtooth clerestories; A′ and A″ open the roof over about 970 m² and 414 m² with no mass. CL and CH lower or raise the hoods to 0.6 and 1.4 times their height; V puts a venturi ring over the court of B. The last three test C with the walls of the final plan, with the Dock folding doors open (north-west only), and with the Dock end opened up to the roof. The journal manuscript's M-F, M-H and M-G are the runs of B, C and RG continued to 3,300 iterations; their fields differ from these by less than 0.15 m/s anywhere, so they share a button. Plan at 1.1 m above the floor on a 0.5 m grid; long and cross sections through the middle of the shed on a 0.25 m grid; drawings turned so that the long axis runs left to right. Mean speed and still share are taken over the shed floor on this page's grid, so they differ slightly from the thesis measuring points.</p>
+ <p><b>Particles.</b> Each particle is moved with the local velocity, interpolated between grid points, and redrawn every screen frame; the clock runs faster than real time by the factor shown. Solids and wall cells are left blank. The traces show direction and relative speed, not turbulence.</p>
+ <p><a href="../">All pages</a></p>
+</div>
+</section>
+<script>
+const $=s=>document.querySelector(s);
+const st={view:'sol',sol:'B',ne:'C',wd:'SW',playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,t:2280};
+let D,F=null; // current field
+const dec=(b,T)=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new T(a.buffer)};
+const bits=(b,n)=>{const a=dec(b,Uint8Array),m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(a[i>>3]>>(7-(i&7)))&1;return m};
+const FAM=[['Main comparison',[['A','A existing shed'],['B','B mass, flat roof · M-F'],['C','C curved hoods, final · M-H']]],
+ ['Roof volumes on C',[['RC','RC curved volume'],['RG','RG gabled volume · M-G'],['RI','RI volume'],['RPc','RPc volume*'],['RPo','RPo volume*']]],
+ ['Housing layout',[['D','D six dispersed blocks'],['TL','TL one strip at the road end']]],
+ ['Roof openings, no mass',[['Ao','Ao clerestories open · EX-W'],['Ap','A′ 970 m² opened · RO-L'],['App','A″ 414 m² opened · RO-S']]],
+ ['Hood studies',[['CL','CL hoods 0.6× high*'],['CH','CH hoods 1.4× high*'],['V','V venturi ring over the court*']]],
+ ['Final plan',[['Cfin','C with the final plan walls'],['CfinDock','C final plan, Dock folding doors open'],['Cdock','C, Dock end opened to the roof']]]];
+const LAB={};FAM.forEach(f=>f[1].forEach(([k,l])=>LAB[k]=l));
+const cache={},bins={};
+const unpack=(u8,n)=>{const m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(u8[i>>3]>>(7-(i&7)))&1;return m};
+const segc={};async function getseg(name){if(!segc[name])segc[name]=fetch('d/'+name+'.json').then(r=>r.json());return segc[name]}
+async function getbin(name){if(!bins[name])bins[name]=fetch('d/'+name+'.bin').then(r=>r.arrayBuffer());return bins[name]}
+async function field(){
+ if(st.view==='sol'){const k='sol'+st.sol;if(!cache[k]){const g=D.solgrid,c=D.sol[st.sol],n=g.nx*g.nz,mb=Math.ceil(n/8),buf=await getbin('sol_'+st.sol),nf=c.nf;
+   const m=unpack(new Uint8Array(buf,0,mb),n);
+   cache[k]={kind:'sol',nx:g.nx,ny:g.nz,h:g.h,x0:g.x0,y0:g.z0,W:42.6,H:104,U:new Int8Array(buf,mb,nf*n),V:new Int8Array(buf,mb+nf*n,nf*n),T:new Uint8Array(buf,mb+2*nf*n,nf*n),s:c.su,mask:m,nf,times:c.t,slabs:c.slabs,floors:c.floors,frame:n,Tmax:c.Tmax};}
+   return cache[k]}
+ const key=st.ne+'_'+st.wd,v=st.view,k=v+key;
+ if(!cache[k]){const G=D.negrid,gp=G.plan,gs=G.sec,gx=G.xs,np_=gp.nx*gp.ny,ns=gs.nx*gs.nz,nx_=gx.nx*gx.nz,b1=Math.ceil(np_/8),b2=Math.ceil(ns/8),b3=Math.ceil(nx_/8);
+   const [buf,sg]=await Promise.all([getbin('ne_'+key),getseg('ne_'+key)]);
+   const g=v==='nep'?gp:v==='nes'?gs:gx,ny=v==='nep'?gp.ny:g.nz,n=g.nx*ny;
+   const mask=v==='nep'?unpack(new Uint8Array(buf,0,b1),np_):v==='nes'?unpack(new Uint8Array(buf,b1,b2),ns):unpack(new Uint8Array(buf,b1+b2,b3),nx_);
+   const base=b1+b2+b3,off=base+(v==='nep'?0:v==='nes'?np_*4:(np_+ns)*4),A=new Int16Array(buf.slice(off,off+n*4));
+   const U=new Float32Array(n),V=new Float32Array(n);for(let i=0;i<n;i++){U[i]=A[2*i]/1000;V[i]=A[2*i+1]/1000}
+   const c=D.ne[key];
+   cache[k]={kind:v,nx:g.nx,ny,h:g.h,x0:g.x0,y0:v==='nep'?g.y0:g.z0,W:(g.nx-1)*g.h,H:(ny-1)*g.h,U,V,mask,segs:v==='nep'?sg.segP:v==='nes'?sg.segS:sg.segX,mean:c.mean,stag:c.stag,node:true};}
+ return cache[k]}
+// grid sampling. sol grid stores cell values (centres at x0+h/2); ne grid stores node values at x0+i*h
+function idx(f,x,y){const o=f.node?0:.5;return[(x-f.x0)/f.h-o,(y-f.y0)/f.h-o]}
+function sample(f,x,y,fr){let[gx,gy]=idx(f,x,y);if(gx<0||gy<0||gx>f.nx-1||gy>f.ny-1)return null;
+ const i=Math.floor(gx),j=Math.floor(gy),a=gx-i,b=gy-j,i1=Math.min(i+1,f.nx-1),j1=Math.min(j+1,f.ny-1);
+ const c=[j*f.nx+i,j*f.nx+i1,j1*f.nx+i,j1*f.nx+i1];
+ const nearest=c[(a>.5?1:0)+(b>.5?2:0)];if(f.mask[nearest])return null;
+ const w=[(1-a)*(1-b),a*(1-b),(1-a)*b,a*b];let u=0,v=0,T=0;
+ if(f.kind==='sol'){const k0=Math.floor(fr),k1=Math.min(k0+1,f.nf-1),q=fr-k0,o0=k0*f.frame,o1=k1*f.frame;
+   for(let k=0;k<4;k++){u+=w[k]*((1-q)*f.U[o0+c[k]]+q*f.U[o1+c[k]]);v+=w[k]*((1-q)*f.V[o0+c[k]]+q*f.V[o1+c[k]]);T+=w[k]*((1-q)*f.T[o0+c[k]]+q*f.T[o1+c[k]])}
+   return[u*f.s,v*f.s,19+T/255*26]}
+ for(let k=0;k<4;k++){u+=w[k]*f.U[c[k]];v+=w[k]*f.V[c[k]]}return[u,v]}
+// canvases
+const bg=$('#bg'),fx=$('#fx'),ov=$('#ov'),stage=$('#stage');let S=1,PX=1,OX=0,OY=0,CW=0,CH=0;
+function layout(){const f=F,w=stage.clientWidth;let h=f.kind==='sol'?Math.min(innerHeight*0.82,w*1.25):w*(f.H+6)/(f.W+6);
+ if(f.kind==='sol')h=Math.max(h,520);stage.style.height=h+'px';const dpr=devicePixelRatio||1;CW=w;CH=h;
+ for(const c of[bg,fx,ov]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+ const m=14;S=Math.min((w-2*m)/f.W,(h-2*m)/f.H);OX=(w-f.W*S)/2;OY=(h-f.H*S)/2;}
+const wx=x=>OX+(x-(F.node?F.x0:F.x0))*S, wy=y=>CH-OY-(y-F.y0)*S;
+const cx=X=>(X-OX)/S+F.x0, cy=Y=>(CH-OY-Y)/S+F.y0;
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function tcol(T){const t=Math.max(0,Math.min(1,(T-19)/16));const A=[[214,228,238],[238,236,228],[232,180,140],[196,85,58]];const p=t*3,i=Math.min(2,Math.floor(p)),q=p-i;return A[i].map((c,k)=>Math.round(c+(A[i+1][k]-c)*q))}
+function scol(s){const t=Math.max(0,Math.min(1,s/1.5));const A=dark()?[[32,36,40],[40,78,98],[70,140,160],[180,215,200]]:[[244,243,239],[190,212,222],[95,150,175],[36,84,110]];const p=t*3,i=Math.min(2,Math.floor(p)),q=p-i;return A[i].map((c,k)=>Math.round(c+(A[i+1][k]-c)*q))}
+function drawBG(){const f=F,g=bg.getContext('2d');g.clearRect(0,0,CW,CH);
+ const img=document.createElement('canvas');img.width=f.nx;img.height=f.ny;const ic=img.getContext('2d'),id=ic.createImageData(f.nx,f.ny);
+ const fr=frameIdx();const solid=dark()?[18,20,22]:[255,255,255];
+ for(let j=0;j<f.ny;j++)for(let i=0;i<f.nx;i++){const n=j*f.nx+i,o=((f.ny-1-j)*f.nx+i)*4;let c;
+   if(f.mask[n])c=solid;else if(f.kind==='sol'){const k0=Math.floor(fr),q=fr-k0,k1=Math.min(k0+1,f.nf-1);const T=19+((1-q)*f.T[k0*f.frame+n]+q*f.T[k1*f.frame+n])/255*26;c=tcol(T)}
+   else c=scol(Math.hypot(f.U[n],f.V[n]));
+   id.data[o]=c[0];id.data[o+1]=c[1];id.data[o+2]=c[2];id.data[o+3]=255}
+ ic.putImageData(id,0,0);g.imageSmoothingEnabled=true;const o=f.node?0:0;
+ g.drawImage(img,wx(f.x0)-(f.node?S*f.h/2:0),wy(f.y0+f.ny*f.h)+(f.node?S*f.h/2:0),f.nx*f.h*S,f.ny*f.h*S);
+ drawOV()}
+function drawOV(){const f=F,g=ov.getContext('2d');g.clearRect(0,0,CW,CH);const ink=css('--ink');g.strokeStyle=ink;g.fillStyle=ink;
+ if(f.kind==='sol'){g.fillStyle=css('--ink');for(const[x,z,w]of f.slabs)g.fillRect(wx(x),wy(z+0.1)-0.4,w*S,Math.max(1,0.1*S)+0.8);
+   g.lineWidth=1;g.beginPath();g.moveTo(wx(0),wy(10.3));g.lineTo(wx(0),wy(82));g.moveTo(wx(42.55),wy(10.3));g.lineTo(wx(42.55),wy(82));g.stroke();
+   // façade arrows: net inflow per floor
+   for(const[a,b,q]of f.floors){const ym=wy((a+b)/2),L=Math.min(28,8+Math.abs(q)*30);g.strokeStyle=q<0?css('--red'):ink;g.fillStyle=g.strokeStyle;g.lineWidth=1.2;
+     for(const side of[0,1]){const x0=side?wx(42.55)+4:wx(0)-4,d=side?-1:1;const xs=q>=0?x0-d*L:x0,xe=q>=0?x0:x0-d*L;
+       g.beginPath();g.moveTo(xs,ym);g.lineTo(xe,ym);g.stroke();const dir=Math.sign(xe-xs)||1;g.beginPath();g.moveTo(xe,ym);g.lineTo(xe-dir*5,ym-3);g.lineTo(xe-dir*5,ym+3);g.fill()}}
+   g.font='italic 13px "Crimson Pro",Georgia,serif';g.fillStyle=css('--mute');g.fillText('atrium',wx(21.3)-17,wy(20));g.fillText('outside, above the roof',wx(1),wy(112))}
+ else{g.lineWidth=0.8;g.strokeStyle=ink;g.beginPath();const s=f.segs;for(let i=0;i<s.length;i+=4){g.moveTo(wx(s[i]),wy(s[i+1]));g.lineTo(wx(s[i+2]),wy(s[i+3]))}g.stroke();
+   if(f.kind==='nep'){// wind arrow (domain rotated so long axis is horizontal; long axis bears 35° east of north)
+     const b=(st.wd==='SW'?225:315)+180,r=Math.PI/180; // bearing the wind blows towards; long axis bears 35.3°
+     const ux=Math.cos((b-35.3)*r),uy=Math.cos((b-305.3)*r);const x0=wx(-74),y0=wy(42);g.strokeStyle=css('--red');g.fillStyle=css('--red');g.lineWidth=1.5;
+     g.beginPath();g.moveTo(x0-ux*18,y0+uy*18);g.lineTo(x0+ux*18,y0-uy*18);g.stroke();const hx=x0+ux*18,hy=y0-uy*18;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx-ux*7+uy*4,hy+uy*7+ux*4);g.lineTo(hx-ux*7-uy*4,hy+uy*7-ux*4);g.fill();
+     g.font='italic 14px "Crimson Pro",Georgia,serif';g.fillText((st.wd==='SW'?'south-west':'north-west')+' wind',x0+24,y0+5)}
+   else{g.font='italic 13px "Crimson Pro",Georgia,serif';g.fillStyle=css('--mute');g.fillText('ground',wx(f.x0+2),wy(0.6));if(f.kind==='nex'){g.fillText('south-east side',wx(f.x0+2),wy(24));g.fillText('north-west side',wx(f.x0+f.W-16),wy(24))}else{g.fillText('road end',wx(f.x0+2),wy(24));g.fillText('Dock end',wx(f.x0+f.W-14),wy(24))}}}}
+// particles
+let P=[],last=0,acc=0;
+function speedup(){return F.kind==='sol'?20:12}
+function spawn(p){const f=F;for(let k=0;k<40;k++){const x=f.x0+Math.random()*f.W,y=f.y0+Math.random()*f.H;if(sample(f,x,y,frameIdx())){p.x=x;p.y=y;p.age=Math.random()*80|0;return}}p.age=999}
+function initP(){const n=F.kind==='sol'?1700:F.kind==='nep'?2600:F.kind==='nex'?1100:1400;P=[];for(let i=0;i<n;i++){const p={};spawn(p);P.push(p)}fx.getContext('2d').clearRect(0,0,CW,CH)}
+function frameIdx(){const f=F;if(f.kind!=='sol')return 0;return Math.max(0,Math.min(f.nf-1,(st.t-f.times[0])/(f.times[1]-f.times[0])))}
+function step(ts){const dt=Math.min(0.05,(ts-(last||ts))/1000);last=ts;const g=fx.getContext('2d');
+ g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,0.11)';g.fillRect(0,0,CW,CH);g.globalCompositeOperation='source-over';
+ if(st.playing&&F){const f=F,su=speedup(),h=dt*su,fr=frameIdx();
+   if(f.kind==='sol'){st.t+=h;if(st.t>f.times[f.nf-1])st.t=f.times[0];$('#t').value=st.t;showT();acc+=dt;if(acc>0.4){acc=0;drawBG()}}
+   g.lineWidth=0.9;g.strokeStyle=dark()?'rgba(240,236,228,.6)':'rgba(29,29,29,.5)';g.beginPath();
+   for(const p of P){if(p.age>140){spawn(p);continue}const v=sample(f,p.x,p.y,fr);if(!v){spawn(p);continue}
+     const xm=p.x+v[0]*h/2,ym=p.y+v[1]*h/2,v2=sample(f,xm,ym,fr)||v;const nx=p.x+v2[0]*h,ny=p.y+v2[1]*h;
+     g.moveTo(wx(p.x),wy(p.y));g.lineTo(wx(nx),wy(ny));p.x=nx;p.y=ny;p.age++}
+   g.stroke()}
+ requestAnimationFrame(step)}
+function showT(){const m=Math.floor(st.t/60),s=Math.round(st.t%60);$('#tout').textContent=`${m} min ${String(s).padStart(2,'0')} s`}
+function info(){const f=F;let h='';
+ if(f.kind==='sol'){const fl=f.floors,rev=fl.filter(x=>x[2]<0).length,tot=fl.reduce((s,x)=>s+Math.max(0,x[2]),0);
+   $('#f1').textContent=rev?`${rev} of ${fl.length}`:`all ${fl.length}`;$('#f1l').textContent=rev?'floors where air leaves through the façade at the end of the run':'floors take in fresh air at the end of the run';
+   h=`<div class="row"><b>${f.Tmax.toFixed(1)} °C</b><span class="lab">warmest air in the floors at the end of the run (99th percentile)</span></div><div class="row"><b>${tot.toFixed(1)}</b><span class="lab">m²/s of air entering both façades per metre of building, end of the run</span></div>`;
+   h+=`<div class="row"><b>${fl.map(x=>`<i class="sq" style="background:${x[2]<0?'var(--red)':'var(--ink)'};width:${Math.max(3,Math.min(12,3+Math.abs(x[2])*14))}px"></i>`).join('')}</b><span class="lab">floor by floor, bottom to top; red where air leaves</span></div>`;
+   $('#speedl').textContent='air shown 20× faster than real time';$('#tgrp').hidden=false;
+   $('#key').innerHTML=`<span>temperature</span><span>19 °C</span><i class="ramp" style="background:linear-gradient(90deg,${[19,24,29,35].map(t=>`rgb(${tcol(t)})`)})"></i><span>35 °C or more</span><span><i style="display:inline-block;width:18px;border-top:1.5px solid var(--red);vertical-align:4px;margin-right:4px"></i>air leaving a floor</span>`}
+ else{const o=D.ne;
+   $('#f1').textContent=`${f.stag.toFixed(0)} %`;$('#f1l').textContent='of the floor below 0.2 m/s at 1.1 m';
+   h=`<div class="row"><b>${f.mean.toFixed(2)} m/s</b><span class="lab">mean speed on the floor at 1.1 m</span></div>`+
+   `<div class="lab" style="margin-top:8px">all cases, ${st.wd==='SW'?'south-west':'north-west'} wind: share of still floor</div>`+
+   Object.keys(LAB).filter(c=>o[c+'_'+st.wd]).map(c=>{const q=o[c+'_'+st.wd].stag;return `<div style="display:grid;grid-template-columns:5.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:15px${c===st.ne?';font-weight:600':''}"><span>${c==='Ap'?'A′':c==='App'?'A″':c}</span><i style="display:block;height:8px;width:${q}%;background:${c===st.ne?'var(--ink)':'var(--rule)'}"></i><span style="text-align:right">${q.toFixed(0)}%</span></div>`}).join('');
+   $('#speedl').textContent='air shown 12× faster than real time';$('#tgrp').hidden=true;
+   $('#key').innerHTML=`<span>speed</span><span>0</span><i class="ramp" style="background:linear-gradient(90deg,${[0,.5,1,1.5].map(s=>`rgb(${scol(s)})`)})"></i><span>1.5 m/s or more</span><span>lines: walls cut at this level</span>`}
+ $('#rows').innerHTML=h}
+async function rebuild(){F=await field();$('#gsol').hidden=st.view!=='sol';$('#gne').hidden=st.view==='sol';$('#gwd').hidden=st.view==='sol';if(st.view!=='sol')syncWind();
+ if(F.kind==='sol'){$('#t').min=F.times[0];$('#t').max=F.times[F.nf-1];$('#t').step=10;st.t=Math.min(Math.max(st.t,F.times[0]),F.times[F.nf-1]);$('#t').value=st.t;showT()}
+ layout();drawBG();initP();info()}
+function buildCases(){$('#cne').innerHTML=FAM.map(([f,cs])=>`<div><div class="fam">${f}</div><div class="seg">${cs.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===st.ne}">${l}</button>`).join('')}</div></div>`).join('');
+ document.querySelectorAll('#cne button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#cne button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.ne=b.dataset.v;syncWind();rebuild()})}
+function syncWind(){document.querySelectorAll('#wd button').forEach(b=>{const ok=!!D.ne[st.ne+'_'+b.dataset.v];b.disabled=!ok});
+ if(!D.ne[st.ne+'_'+st.wd]){st.wd=D.ne[st.ne+'_SW']?'SW':'NW';document.querySelectorAll('#wd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.wd))}
+ document.querySelectorAll('#cne button').forEach(b=>{b.disabled=false})}
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));st[key]=b.dataset.v;rebuild()})}
+$('#play').onclick=()=>{st.playing=!st.playing;$('#play').textContent=st.playing?'pause':'play';$('#play').setAttribute('aria-pressed',st.playing)};
+$('#t').oninput=e=>{st.t=+e.target.value;showT();drawBG()};
+ov.addEventListener('pointermove',e=>{const r=ov.getBoundingClientRect(),x=cx(e.clientX-r.left),y=cy(e.clientY-r.top),v=sample(F,x,y,frameIdx());
+ const el=$('#probe');if(!v){el.innerHTML='<h3>Solid or outside the run</h3><div class="lab">Move over the air.</div>';return}
+ const sp=Math.hypot(v[0],v[1]),dir=F.kind==='nep'?'':(v[1]>0.02?'rising':v[1]<-0.02?'falling':'level');
+ el.innerHTML=`<h3>${sp.toFixed(2)} m/s ${dir}</h3><div class="lab">${F.kind==='sol'?`${v[2].toFixed(1)} °C · ${(y).toFixed(1)} m above ground`:F.kind==='nes'||F.kind==='nex'?`${y.toFixed(1)} m above the floor`:`${x.toFixed(0)} m along the shed`}</div>`});
+addEventListener('resize',()=>{if(F){layout();drawBG();initP()}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>F&&drawBG());
+fetch('data.json').then(r=>r.json()).then(async d=>{D=d;seg('view','view');seg('csol','sol');buildCases();seg('wd','wd');syncWind();if(!st.playing){$('#play').textContent='play'}await rebuild();requestAnimationFrame(step)});
+</script>
+</body></html>
