@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decide, simulate or measure</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1d1d1d;--mute:#6b6b66;--rule:#d9d6cf;--panel:#f6f4ef;--pass:#e6eef4;--near:#f0e2bd;--och:#c99a2e;--accent:#2E5F7F;--red:#c4553a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Crimson Pro",Georgia,serif}
+.band{padding:clamp(18px,2.4vw,36px) max(3vw,14px)}
+h1{font-weight:600;font-size:clamp(28px,3.6vw,42px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;max-width:86ch}
+.cap{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 8px}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button,.btn{font:inherit;font-size:16px;min-height:38px;padding:4px 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:250px minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(14px,2vw,30px);align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{display:block;width:100%;text-align:left;font:inherit;background:var(--panel);border:1px solid var(--rule);padding:9px 11px;margin-bottom:8px;cursor:pointer;color:var(--ink);border-radius:2px}
+.card[aria-pressed=true]{background:var(--pass);border:2px solid var(--accent);padding:8px 10px}
+.card b{font-size:22px;font-weight:600;margin-right:10px}.card .v{display:block;font-size:14px}.card .n{display:block;font-size:13.5px;color:var(--mute)}
+.v.pass{color:var(--accent);font-weight:600}.v.near{color:var(--och);font-weight:600}.v.fail{color:var(--mute)}
+.sl{margin:0 0 14px}.sl label{display:flex;justify-content:space-between;font-size:16px}.sl output{font-weight:600}
+.sl input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
+.tol{font-size:14px;color:var(--och);display:flex;align-items:center;gap:6px}.tol input{width:4.2em;font:inherit;font-size:14px;padding:1px 4px;border:1px solid var(--rule)}
+.note{font-size:14px;color:var(--mute);font-style:italic}
+figure{margin:0 0 14px}figure img{width:100%;display:block;border:1px solid var(--rule)}figcaption{font-size:15px;margin-top:5px}
+.nopic{background:var(--panel);border:1px dashed var(--rule);padding:26px 14px;color:var(--mute);font-style:italic;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin-bottom:6px}
+th{font-weight:400;font-style:italic;color:var(--mute);text-align:left;padding:3px 6px;font-size:14px}
+td{padding:3px}td.k{font-weight:600;font-size:19px;width:2.4em}
+.cell{padding:4px 8px;background:#f3f2ee;color:var(--mute);border:2px solid transparent;line-height:1.2}
+.cell.ok{background:var(--pass);color:var(--ink);font-weight:600}.cell.near{border-color:var(--och)}
+.cell small{display:block;font-weight:400;font-size:13px;color:var(--accent)}.cell.near small{color:var(--och)}.cell:not(.ok) small{color:var(--mute)}
+svg text{font-family:"Crimson Pro",Georgia,serif;font-size:13px;fill:var(--mute)}
+.ev{list-style:none;padding:0;margin:0 0 6px;font-size:15.5px}.ev li{display:grid;grid-template-columns:14px 5.6em 1fr;gap:4px;padding:3px 0;border-top:1px solid var(--rule)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:7px}.ev b{font-weight:600}.ev label{display:block;font-size:13.5px;color:var(--mute);font-style:italic}
+.next{border-top:1px solid var(--ink);margin-top:20px;padding-top:14px;display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:start}
+@media(max-width:800px){.next{grid-template-columns:1fr}}
+.states{display:flex;gap:8px;flex-wrap:wrap}.st{border:1px solid var(--rule);padding:8px 14px;min-width:128px;text-align:center;color:var(--mute)}
+.st b{display:block;letter-spacing:.06em;font-size:16px}.st span{font-size:13.5px}
+.st.on{background:var(--och);border-color:var(--och);color:#fff}.st.on.d{background:var(--accent);border-color:var(--accent)}.st.on.m,.st.on.r{background:var(--red);border-color:var(--red)}
+.why p{margin:0 0 4px}.why .do{font-weight:600}
+.foot{color:var(--mute);font-size:14.5px;max-width:96ch;margin-top:22px;border-top:1px solid var(--rule);padding-top:10px}
+body.A .onlyB{display:none}
+</style></head><body><main class="band">
+<p class="cap">Proposed interface · Helio City, Garak-dong, Seoul</p>
+<h1>Decide, simulate or measure</h1>
+<p class="sub">Four layouts of one housing site, with their computed winter sunlight, strong wind and unit counts. Set what the design must achieve and how thin a margin you are willing to trust; the page says which layouts pass, which passes are close calls, and what kind of work would settle them.</p>
+<div class="top">
+ <div class="seg" id="scr" role="group" aria-label="Screen"><button data-v="A" aria-pressed="false">Screen A: results only</button><button data-v="B" aria-pressed="true">Screen B: margins and evidence</button></div>
+ <button class="btn" id="reset">Reset</button>
+</div>
+<div class="grid">
+ <section>
+  <p class="cap">Layouts</p><div id="cards"></div>
+  <p class="cap" style="margin-top:16px">Criteria</p>
+  <div class="sl"><label for="cs">winter sun ≥ <output id="cso"></output></label><input type="range" id="cs" min="45" max="70" step="0.5">
+   <div class="tol onlyB">close call under <input type="number" id="ts" min="0" max="5" step="0.1"> points</div></div>
+  <div class="sl"><label for="cw">ground above 5 m/s ≤ <output id="cwo"></output></label><input type="range" id="cw" min="0" max="8" step="0.1">
+   <div class="tol onlyB">close call under <input type="number" id="tw" min="0" max="3" step="0.1"> points</div></div>
+  <div class="sl"><label for="cu">dwelling units ≥ <output id="cuo"></output></label><input type="range" id="cu" min="9500" max="11000" step="50"></div>
+  <p class="note onlyB">Moving a criterion changes which layouts pass. It does not change how sure the numbers are.</p>
+ </section>
+ <section id="view"></section>
+ <section>
+  <p class="cap">Layouts against the criteria</p>
+  <table><thead><tr><th></th><th>winter sun</th><th>above 5 m/s</th><th>units</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="note onlyB">Second line: margin to the criterion, in points.</p>
+  <p class="cap" style="margin-top:16px">Sunlight against strong wind</p>
+  <svg id="sc" viewBox="0 0 340 250" role="img" aria-label="Winter sun against ground area above 5 m/s for the four layouts"></svg>
+  <div class="onlyB"><p class="cap" style="margin-top:14px" id="evh"></p><ul class="ev" id="ev"></ul>
+  <p class="note">Tick a check to see what the rule would say if that check were done and the margin held. Ticking changes no result.</p></div>
+ </section>
+</div>
+<div class="next onlyB"><div><p class="cap">What to do next</p><div class="states" id="states"></div></div><div class="why" id="why"></div></div>
+<p class="foot">Sunlight, wind and unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. <a href="../">All pages</a></p>
+</main>
+<script>
+const L=[{k:'A',n:'as built',sun:49.62,wind:1.14,units:9758,grid:3,gv:[],img:['sun-A.jpg',null]},
+{k:'S1',n:'set for winter sun',sun:67.46,wind:7.39,units:10193,grid:3,gv:[],img:['sun-S1.jpg','wind-S1.jpg']},
+{k:'S3',n:'opened to the wind',sun:65.41,wind:2.64,units:10270,grid:0,gv:[],img:[null,null]},
+{k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22,0.24],img:['sun-S4.jpg','wind-S4.jpg']}];
+const D0={cs:64,cw:3,cu:10000,ts:1,tw:0.5,sel:'S4',scr:'B'};let S,done;
+const $=id=>document.getElementById(id);
+function checks(l){return{wind:[{id:'grid',lab:'Mesh',open:l.grid<3,txt:l.k==='S4'?'cells of 2.73, 1.82 and 1.375 m give 2.42, 3.22 and 0.24%: the absolute value is not grid-converged':l.grid>=3?'three grids run; the absolute value is not grid-converged, only the order of the layouts':'this layout was not part of the grid study',act:'run the grid study'},
+ {id:'dir',lab:'Wind',open:true,txt:'alternatives computed under two WNW conditions only',act:'run further wind directions'}],
+ sun:[{id:'step',lab:'Sunlight',open:true,txt:'21 December, 09:00–15:00, at a 15-minute step',act:'repeat the sunlight count at a finer time step'}]}}
+function judge(l){const m={sun:l.sun-S.cs,wind:S.cw-l.wind,units:l.units-S.cu};const pass=m.sun>=0&&m.wind>=0&&m.units>=0;
+ const strad=pass&&l.gv.some(v=>v>S.cw);const thin=pass?['sun','wind'].filter(k=>m[k]<(k==='sun'?S.ts:S.tw)||(k==='wind'&&strad)):[];return{m,pass,thin,strad}}
+function isOpen(l,c){return c.open&&!done.has(l.k+c.id)}
+function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l=>[l.k,judge(l)]));
+ $('cso').textContent=S.cs+'%';$('cwo').textContent=S.cw.toFixed(1)+'%';$('cuo').textContent=S.cu.toLocaleString('en');
+ ['cs','cw','cu','ts','tw'].forEach(k=>$(k).value=S[k]);
+ $('scr').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scr));
+ $('cards').innerHTML=L.map(l=>{const j=J[l.k];const v=j.pass?(j.thin.length?['near','passes, close call']:['pass','passes']):['fail','fails'];
+  return `<button class="card" data-k="${l.k}" aria-pressed="${l.k===S.sel}"><b>${l.k}</b>${l.n}<span class="v ${S.scr==='B'?v[0]:''}">${S.scr==='B'?v[1]:(j.pass?'passes':'fails')}</span><span class="n">${l.sun.toFixed(1)}% sun · ${l.wind.toFixed(2)}% wind · ${l.units.toLocaleString('en')} units</span></button>`}).join('');
+ const s=L.find(l=>l.k===S.sel);
+ $('view').innerHTML=`<p class="cap">In view: ${s.k}, ${s.n}</p>`+(s.img[0]?`<figure><img src="${s.img[0]}" alt="Model of layout ${s.k} coloured by consecutive hours of winter-solstice sun on each window"><figcaption>Winter-solstice sun on each living-room window, blue 0 h to yellow 4 h: ${s.sun.toFixed(1)}% reach two consecutive hours</figcaption></figure>`:`<div class="nopic">No sunlight image was exported for ${s.k}; the numbers are in the table.</div>`)
+  +(s.img[1]?`<figure><img src="${s.img[1]}" alt="Plan of winter wind speed at 1.5 m for layout ${s.k}"><img src="wind-scale.jpg" alt="Colour scale of wind speed" style="border:0;max-width:420px;margin-top:4px"><figcaption>Winter wind at 1.5 m, WNW 5.4 m/s: ${s.wind.toFixed(2)}% of the ground above 5 m/s</figcaption></figure>`:`<div class="nopic">No wind map was exported for ${s.k}; the numbers are in the table.</div>`);
+ const cell=(l,k,txt)=>{const j=J[l.k],ok=j.m[k]>=0,near=S.scr==='B'&&j.thin.includes(k);return `<td><div class="cell ${ok?'ok':''} ${near?'near':''}">${txt}${S.scr==='B'&&k!=='units'?`<small>${(j.m[k]>=0?'+':'')+j.m[k].toFixed(2)}${near?(k==='wind'&&j.strad?' grids disagree':' close'):''}</small>`:''}</div></td>`};
+ $('tb').innerHTML=L.map(l=>`<tr><td class="k">${l.k}</td>${cell(l,'sun',l.sun.toFixed(1)+'%')}${cell(l,'wind',l.wind.toFixed(2)+'%')}${cell(l,'units',l.units.toLocaleString('en'))}</tr>`).join('');
+ const X=v=>40+(v-45)/25*290,Y=v=>12+v/8*200;let g=`<rect x="${X(S.cs)}" y="${Y(0)}" width="${X(70)-X(S.cs)}" height="${Math.max(0,Y(S.cw)-Y(0))}" fill="#e6eef4"/>`;
+ if(S.scr==='B')g+=`<rect x="${X(S.cs)}" y="${Y(0)}" width="${Math.min(X(70),X(S.cs+S.ts))-X(S.cs)}" height="${Math.max(0,Y(S.cw)-Y(0))}" fill="#f0e2bd"/><rect x="${X(S.cs)}" y="${Y(Math.max(0,S.cw-S.tw))}" width="${X(70)-X(S.cs)}" height="${Y(S.cw)-Y(Math.max(0,S.cw-S.tw))}" fill="#f0e2bd"/>`;
+ g+=`<line x1="${X(S.cs)}" y1="12" x2="${X(S.cs)}" y2="212" stroke="#2E5F7F"/><line x1="40" y1="${Y(S.cw)}" x2="330" y2="${Y(S.cw)}" stroke="#2E5F7F"/><path d="M40 12V212H330" fill="none" stroke="#1d1d1d" stroke-width=".7"/>`;
+ [50,60,70].forEach(v=>g+=`<text x="${X(v)}" y="228" text-anchor="middle">${v}</text>`);[0,3,6].forEach(v=>g+=`<text x="34" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+ g+=`<text x="185" y="246" text-anchor="middle">winter sun, %</text><text transform="translate(11 112) rotate(-90)" text-anchor="middle">ground above 5 m/s, %</text>`;
+ L.forEach(l=>{const p=J[l.k].pass;g+=`<circle cx="${X(l.sun)}" cy="${Y(l.wind)}" r="${l.k===S.sel?6:4.5}" fill="${p?'#2E5F7F':'#fff'}" stroke="${p?'#2E5F7F':'#6b6b66'}" stroke-width="1.4"/><text x="${X(l.sun)+(l.k==='S4'?-8:8)}" y="${Y(l.wind)+(l.k==='S4'?-8:l.k==='S3'?14:4)}" text-anchor="${l.k==='S4'?'end':'start'}" style="font-weight:600;fill:${p?'#1d1d1d':'#6b6b66'}">${l.k}</text>`});
+ $('sc').innerHTML=g;
+ const C=checks(s);$('evh').textContent='Evidence behind '+s.k;
+ $('ev').innerHTML=[...C.wind,...C.sun].map(c=>{const o=isOpen(s,c);return `<li><span class="dot" style="background:${o?'#c99a2e':'#2E5F7F'}"></span><b>${c.lab}</b><span>${c.txt}${c.open?`<label><input type="checkbox" data-c="${s.k+c.id}" ${done.has(s.k+c.id)?'checked':''}> treat as done</label>`:''}</span></li>`}).join('')
+  +`<li><span class="dot" style="background:#c99a2e"></span><b>Roughness</b><span>with ground roughness z0 of 0.3 m the area above 5 m/s falls to 0.08% or less in every layout</span></li><li><span class="dot" style="background:#c99a2e"></span><b>On site</b><span>no field measurement or wind-tunnel test for this site; the solver was checked against benchmark cases</span></li>`;
+ const pass=L.filter(l=>J[l.k].pass),firm=pass.filter(l=>!J[l.k].thin.length);let st,why;
+ if(!pass.length){st='r';why=`<p>No layout meets all three criteria.</p><p class="do">Revise a layout, or reconsider a criterion.</p>`}
+ else if(firm.length){st='d';why=`<p>${firm.map(l=>l.k).join(' and ')} ${firm.length>1?'pass':'passes'} with every margin wider than its tolerance.</p><p class="do">The choice can be made on the present results.</p>`}
+ else{const acts=[],lines=[];let anyOpen=false,anyMeas=false;pass.forEach(l=>{const j=J[l.k],C=checks(l);j.thin.forEach(k=>{
+   if(k==='wind'&&j.strad){anyMeas=true;lines.push(`${l.k} is under the wind limit on one grid and over it on another`);acts.push(`${l.k}: finer grids have not settled the absolute value; check it against a wind reading on site, or judge by the order of the layouts`);return}
+   const op=C[k].filter(c=>isOpen(l,c));lines.push(`${l.k} clears the ${k==='sun'?'sunlight':'wind'} limit by ${j.m[k].toFixed(2)} points`);
+   if(op.length){anyOpen=true;acts.push(`${l.k}: ${op.map(c=>c.act).join(' and ')}`)}else{anyMeas=true;acts.push(`${l.k}: the model checks for ${k==='sun'?'sunlight':'wind'} are done; ${k==='sun'?'survey the obstructions':'take wind readings'} on site`)}})});
+  st=(anyOpen?'s':'')+(anyMeas?'m':'');why=`<p>${lines.join('; ')}.</p><p class="do">${acts.join('. ')}.</p>`}
+ $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','the model cannot settle it'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span></div>`).join('');
+ $('why').innerHTML=why}
+function reset(){S={...D0};done=new Set();draw()}
+['cs','cw','cu','ts','tw'].forEach(k=>$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;draw()}}));
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.sel=b.dataset.k;draw()}});
+$('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.scr=b.dataset.v;draw()}});
+$('ev').addEventListener('change',e=>{const c=e.target.dataset.c;if(c){e.target.checked?done.add(c):done.delete(c);draw()}});
+$('reset').addEventListener('click',reset);reset();
+</script></body></html>
