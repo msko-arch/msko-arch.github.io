@@ -39,7 +39,7 @@ svg text{font-family:"Crimson Pro",Georgia,serif;font-size:13px;fill:var(--mute)
 .next{border-top:1px solid var(--ink);margin-top:20px;padding-top:14px;display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:start}
 @media(max-width:800px){.next{grid-template-columns:1fr}}
 .states{display:flex;gap:8px;flex-wrap:wrap}.st{border:1px solid var(--rule);padding:8px 14px;min-width:128px;text-align:center;color:var(--mute)}
-.st b{display:block;letter-spacing:.06em;font-size:16px}.st span{font-size:13.5px}
+.st em{display:block;font-style:normal;font-weight:600;font-size:14px;margin-top:3px}.st b{display:block;letter-spacing:.06em;font-size:16px}.st span{font-size:13.5px}
 .st.on{background:var(--och);border-color:var(--och);color:#fff}.st.on.d{background:var(--accent);border-color:var(--accent)}.st.on.m,.st.on.r{background:var(--red);border-color:var(--red)}
 .why p{margin:0 0 4px}.why .do{font-weight:600}
 .foot{color:var(--mute);font-size:14.5px;max-width:96ch;margin-top:22px;border-top:1px solid var(--rule);padding-top:10px}
@@ -60,13 +60,13 @@ body.A .onlyB{display:none}
    <div class="tol onlyB">close call under <input type="number" id="ts" min="0" max="5" step="0.1"> points</div></div>
   <div class="sl"><label for="cw">ground above 5 m/s ≤ <output id="cwo"></output></label><input type="range" id="cw" min="0" max="8" step="0.1">
    <div class="tol onlyB">close call under <input type="number" id="tw" min="0" max="3" step="0.1"> points</div></div>
-  <div class="sl"><label for="cu">dwelling units ≥ <output id="cuo"></output></label><input type="range" id="cu" min="9500" max="11000" step="50"></div>
+  <div class="sl"><label for="cu">modelled dwelling units ≥ <output id="cuo"></output></label><input type="range" id="cu" min="9500" max="11000" step="50"></div>
   <p class="note onlyB">Moving a criterion changes which layouts pass. It does not change how sure the numbers are.</p>
  </section>
  <section id="view"></section>
  <section>
   <p class="cap">Layouts against the criteria</p>
-  <table><thead><tr><th></th><th>winter sun</th><th>above 5 m/s</th><th>units</th></tr></thead><tbody id="tb"></tbody></table>
+  <table><thead><tr><th></th><th>winter sun</th><th>above 5 m/s</th><th>modelled units</th></tr></thead><tbody id="tb"></tbody></table>
   <p class="note onlyB">Second line: margin to the criterion, in points.</p>
   <p class="cap" style="margin-top:16px">Sunlight against strong wind</p>
   <svg id="sc" viewBox="0 0 340 250" role="img" aria-label="Winter sun against ground area above 5 m/s for the four layouts"></svg>
@@ -75,16 +75,16 @@ body.A .onlyB{display:none}
  </section>
 </div>
 <div class="next onlyB"><div><p class="cap">What to do next</p><div class="states" id="states"></div></div><div class="why" id="why"></div></div>
-<p class="foot">Sunlight, wind and unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. <a href="../">All pages</a></p>
+<p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. <a href="../">All pages</a></p>
 </main>
 <script>
 const L=[{k:'A',n:'as built',sun:49.62,wind:1.14,units:9758,grid:3,gv:[],img:['sun-A.jpg',null]},
 {k:'S1',n:'set for winter sun',sun:67.46,wind:7.39,units:10193,grid:3,gv:[],img:['sun-S1.jpg','wind-S1.jpg']},
 {k:'S3',n:'opened to the wind',sun:65.41,wind:2.64,units:10270,grid:0,gv:[],img:[null,null]},
-{k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22,0.24],img:['sun-S4.jpg','wind-S4.jpg']}];
+{k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22],img:['sun-S4.jpg','wind-S4.jpg']}];
 const D0={cs:64,cw:3,cu:10000,ts:1,tw:0.5,sel:'S4',scr:'B'};let S,done;
 const $=id=>document.getElementById(id);
-function checks(l){return{wind:[{id:'grid',lab:'Mesh',open:l.grid<3,txt:l.k==='S4'?'cells of 2.73, 1.82 and 1.375 m give 2.42, 3.22 and 0.24%: the absolute value is not grid-converged':l.grid>=3?'three grids run; the absolute value is not grid-converged, only the order of the layouts':'this layout was not part of the grid study',act:'run the grid study'},
+function checks(l){return{wind:[{id:'grid',lab:'Mesh',open:l.grid<3,txt:l.k==='S4'?'2.42 and 3.22% on the paired grids (2.73 and 1.82 m cells); a separate mesh set-up gave 0.24%. The absolute value is not grid-converged':l.grid>=3?'three grids run; the absolute value is not grid-converged, only the order of the layouts':'this layout was not part of the grid study',act:'run the grid study'},
  {id:'dir',lab:'Wind',open:true,txt:'alternatives computed under two WNW conditions only',act:'run further wind directions'}],
  sun:[{id:'step',lab:'Sunlight',open:true,txt:'21 December, 09:00–15:00, at a 15-minute step',act:'repeat the sunlight count at a finer time step'}]}}
 function judge(l){const m={sun:l.sun-S.cs,wind:S.cw-l.wind,units:l.units-S.cu};const pass=m.sun>=0&&m.wind>=0&&m.units>=0;
@@ -111,15 +111,15 @@ function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l
  const C=checks(s);$('evh').textContent='Evidence behind '+s.k;
  $('ev').innerHTML=[...C.wind,...C.sun].map(c=>{const o=isOpen(s,c);return `<li><span class="dot" style="background:${o?'#c99a2e':'#2E5F7F'}"></span><b>${c.lab}</b><span>${c.txt}${c.open?`<label><input type="checkbox" data-c="${s.k+c.id}" ${done.has(s.k+c.id)?'checked':''}> treat as done</label>`:''}</span></li>`}).join('')
   +`<li><span class="dot" style="background:#c99a2e"></span><b>Roughness</b><span>with ground roughness z0 of 0.3 m the area above 5 m/s falls to 0.08% or less in every layout</span></li><li><span class="dot" style="background:#c99a2e"></span><b>On site</b><span>no field measurement or wind-tunnel test for this site; the solver was checked against benchmark cases</span></li>`;
- const pass=L.filter(l=>J[l.k].pass),firm=pass.filter(l=>!J[l.k].thin.length);let st,why;
+ const pass=L.filter(l=>J[l.k].pass),firm=pass.filter(l=>!J[l.k].thin.length);let st,why,tags={};
  if(!pass.length){st='r';why=`<p>No layout meets all three criteria.</p><p class="do">Revise a layout, or reconsider a criterion.</p>`}
- else if(firm.length){st='d';why=`<p>${firm.map(l=>l.k).join(' and ')} ${firm.length>1?'pass':'passes'} with every margin wider than its tolerance.</p><p class="do">The choice can be made on the present results.</p>`}
- else{const acts=[],lines=[];let anyOpen=false,anyMeas=false;pass.forEach(l=>{const j=J[l.k],C=checks(l);j.thin.forEach(k=>{
-   if(k==='wind'&&j.strad){anyMeas=true;lines.push(`${l.k} is under the wind limit on one grid and over it on another`);acts.push(`${l.k}: finer grids have not settled the absolute value; check it against a wind reading on site, or judge by the order of the layouts`);return}
+ else if(firm.length){st='d';tags={d:firm.map(l=>l.k).join(' · ')};why=`<p>${firm.map(l=>l.k).join(' and ')} ${firm.length>1?'pass':'passes'} with every margin wider than its tolerance.</p><p class="do">The choice can be made on the present results.</p>`}
+ else{const acts=[],lines=[];let anyOpen=false,anyMeas=false;const tS=[],tM=[];pass.forEach(l=>{const j=J[l.k],C=checks(l);j.thin.forEach(k=>{
+   if(k==='wind'&&j.strad){anyMeas=true;tM.push(l.k+' wind');lines.push(`${l.k} is under the wind limit on one grid and over it on another`);acts.push(`${l.k}: its wind value is not settled by the grids; collect wind data on the existing site to test the as-built model, then reassess ${l.k}`);return}
    const op=C[k].filter(c=>isOpen(l,c));lines.push(`${l.k} clears the ${k==='sun'?'sunlight':'wind'} limit by ${j.m[k].toFixed(2)} points`);
-   if(op.length){anyOpen=true;acts.push(`${l.k}: ${op.map(c=>c.act).join(' and ')}`)}else{anyMeas=true;acts.push(`${l.k}: the model checks for ${k==='sun'?'sunlight':'wind'} are done; ${k==='sun'?'survey the obstructions':'take wind readings'} on site`)}})});
-  st=(anyOpen?'s':'')+(anyMeas?'m':'');why=`<p>${lines.join('; ')}.</p><p class="do">${acts.join('. ')}.</p>`}
- $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','the model cannot settle it'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span></div>`).join('');
+   if(op.length){anyOpen=true;tS.push(l.k+(k==='sun'?' sunlight':' wind'));acts.push(`${l.k}: ${op.map(c=>c.act).join(' and ')}`)}else{anyMeas=true;tM.push(l.k+(k==='sun'?' sunlight':' wind'));acts.push(`${l.k}: the model checks for ${k==='sun'?'sunlight':'wind'} are done; ${k==='sun'?'survey the obstructions on site':'collect wind data on the existing site to test the as-built model'}`)}})});
+  st=(anyOpen?'s':'')+(anyMeas?'m':'');tags={s:tS.join(' · '),m:tM.join(' · ')};why=`<p>${lines.join('; ')}.</p><p class="do">${acts.join('. ')}.</p>`}
+ $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','the model cannot settle it'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span>${st.includes(a[0])&&tags[a[0]]?`<em>${tags[a[0]]}</em>`:''}</div>`).join('');
  $('why').innerHTML=why}
 function reset(){S={...D0};done=new Set();draw()}
 ['cs','cw','cu','ts','tw'].forEach(k=>$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;draw()}}));
