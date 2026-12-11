@@ -47,7 +47,7 @@ body.A .onlyB{display:none}
 </style></head><body><main class="band">
 <p class="cap">Proposed interface · Helio City, Garak-dong, Seoul</p>
 <h1>Decide, simulate or measure</h1>
-<p class="sub">Four layouts of one housing site, with their computed winter sunlight, strong wind and unit counts. Set what the design must achieve and how thin a margin you are willing to trust; the page says which layouts pass, which passes are close calls, and what kind of work would settle them.</p>
+<p class="sub">Four layouts of one housing site, with their computed winter sunlight, strong wind and unit counts. Set what the design must achieve and how thin a margin you are willing to trust; the page says which layouts pass, which passes are close calls, and what kind of work would settle them: another run, or a measurement on site.</p>
 <div class="top">
  <div class="seg" id="scr" role="group" aria-label="Screen"><button data-v="A" aria-pressed="false">Screen A: results only</button><button data-v="B" aria-pressed="true">Screen B: margins and evidence</button></div>
  <button class="btn" id="reset">Reset</button>
@@ -75,6 +75,7 @@ body.A .onlyB{display:none}
  </section>
 </div>
 <div class="next onlyB"><div><p class="cap">What to do next</p><div class="states" id="states"></div></div><div class="why" id="why"></div></div>
+<p class="note onlyB"><b>The proposed rule.</b> Decide: a layout passes, and no open check could change that. Simulate: a result within its tolerance of a limit, or with grids on both sides of it, has an open model check. Measure: the same result rests on a model or inputs with no field evidence. Revise: no layout passes, and no open check could change that.</p>
 <p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. <a href="../">All pages</a></p>
 </main>
 <script>
@@ -84,22 +85,29 @@ const L=[{k:'A',n:'as built',sun:49.62,wind:1.14,units:9758,grid:3,gv:[],img:['s
 {k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22],img:['sun-S4.jpg','wind-S4.jpg']}];
 const D0={cs:64,cw:3,cu:10000,ts:1,tw:0.5,sel:'S4',scr:'B'};let S,done;
 const $=id=>document.getElementById(id);
-function checks(l){return{wind:[{id:'grid',lab:'Mesh',open:l.grid<3,txt:l.k==='S4'?'2.42 and 3.22% on the paired grids (2.73 and 1.82 m cells); a separate mesh set-up gave 0.24%. The absolute value is not grid-converged':l.grid>=3?'three grids run; the absolute value is not grid-converged, only the order of the layouts':'this layout was not part of the grid study',act:'run the grid study'},
- {id:'dir',lab:'Wind',open:true,txt:'alternatives computed under two WNW conditions only',act:'run further wind directions'}],
- sun:[{id:'step',lab:'Sunlight',open:true,txt:'21 December, 09:00–15:00, at a 15-minute step',act:'repeat the sunlight count at a finer time step'}]}}
-function judge(l){const m={sun:l.sun-S.cs,wind:S.cw-l.wind,units:l.units-S.cu};const pass=m.sun>=0&&m.wind>=0&&m.units>=0;
- const strad=pass&&l.gv.some(v=>v>S.cw);const thin=pass?['sun','wind'].filter(k=>m[k]<(k==='sun'?S.ts:S.tw)||(k==='wind'&&strad)):[];return{m,pass,thin,strad}}
-function isOpen(l,c){return c.open&&!done.has(l.k+c.id)}
+function strad(l){return l.gv.some(v=>(v>S.cw)!==(l.wind>S.cw))}
+function checks(l){const sd=strad(l);return{wind:[{id:'grid',kind:'model',lab:'Mesh',open:l.grid<3||sd,txt:l.k==='S4'?'2.42 and 3.22% on the paired grids (2.73 and 1.82 m cells); a separate mesh set-up gave 0.24%. The absolute value is not grid-converged':l.grid>=3?'three grids run; the absolute value is not grid-converged, only the order of the layouts':'this layout was not part of the grid study',act:l.grid<3?'run the grid study':'extend the grid study to one refinement series'},
+ {id:'dir',kind:'model',lab:'Wind',open:true,txt:'alternatives computed under two WNW conditions only',act:'run further wind directions'},
+ {id:'site',kind:'field',site:true,lab:'On site',open:true,txt:'no field measurement or wind-tunnel test for this site; the solver was checked against benchmark cases. With ground roughness z₀ of 0.3 m the area above 5 m/s falls to 0.08% or less in every layout'}],
+ sun:[{id:'step',kind:'model',lab:'Sunlight',open:true,txt:'21 December, 09:00–15:00, at a 15-minute step',act:'repeat the sunlight count at a finer time step'}]}}
+const key=(l,c)=>c.site?'site':l.k+c.id;
+function isOpen(l,c){return c.open&&!done.has(key(l,c))}
+// A result is open when it lies within its tolerance of a limit, or its grids fall on both sides of it, and a check that bears on it is not done.
+function judge(l){const m={sun:l.sun-S.cs,wind:S.cw-l.wind,units:l.units-S.cu};const pass=m.sun>=0&&m.wind>=0&&m.units>=0;const C=checks(l);
+ const sd=strad(l)&&isOpen(l,C.wind[0]);const close=['sun','wind'].filter(k=>Math.abs(m[k])<(k==='sun'?S.ts:S.tw)||(k==='wind'&&sd));
+ const live=close.filter(k=>C[k].some(c=>isOpen(l,c)));
+ const out=!pass&&(m.units<0||['sun','wind'].some(k=>m[k]<0&&!live.includes(k)));
+ return{m,pass,close,live,strad:sd,firm:pass&&!live.length,out,open:!out&&live.length>0}}
 function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l=>[l.k,judge(l)]));
  $('cso').textContent=S.cs+'%';$('cwo').textContent=S.cw.toFixed(1)+'%';$('cuo').textContent=S.cu.toLocaleString('en');
  ['cs','cw','cu','ts','tw'].forEach(k=>$(k).value=S[k]);
  $('scr').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scr));
- $('cards').innerHTML=L.map(l=>{const j=J[l.k];const v=j.pass?(j.thin.length?['near','passes, close call']:['pass','passes']):['fail','fails'];
+ $('cards').innerHTML=L.map(l=>{const j=J[l.k];const v=j.pass?(j.live.length?['near','passes, close call']:['pass','passes']):(j.open?['near','fails, close call']:['fail','fails']);
   return `<button class="card" data-k="${l.k}" aria-pressed="${l.k===S.sel}"><b>${l.k}</b>${l.n}<span class="v ${S.scr==='B'?v[0]:''}">${S.scr==='B'?v[1]:(j.pass?'passes':'fails')}</span><span class="n">${l.sun.toFixed(1)}% sun · ${l.wind.toFixed(2)}% wind · ${l.units.toLocaleString('en')} units</span></button>`}).join('');
  const s=L.find(l=>l.k===S.sel);
  $('view').innerHTML=`<p class="cap">In view: ${s.k}, ${s.n}</p>`+(s.img[0]?`<figure><img src="${s.img[0]}" alt="Model of layout ${s.k} coloured by consecutive hours of winter-solstice sun on each window"><figcaption>Winter-solstice sun on each living-room window, blue 0 h to yellow 4 h: ${s.sun.toFixed(1)}% reach two consecutive hours</figcaption></figure>`:`<div class="nopic">No sunlight image was exported for ${s.k}; the numbers are in the table.</div>`)
   +(s.img[1]?`<figure><img src="${s.img[1]}" alt="Plan of winter wind speed at 1.5 m for layout ${s.k}"><img src="wind-scale.jpg" alt="Colour scale of wind speed" style="border:0;max-width:420px;margin-top:4px"><figcaption>Winter wind at 1.5 m, WNW 5.4 m/s: ${s.wind.toFixed(2)}% of the ground above 5 m/s</figcaption></figure>`:`<div class="nopic">No wind map was exported for ${s.k}; the numbers are in the table.</div>`);
- const cell=(l,k,txt)=>{const j=J[l.k],ok=j.m[k]>=0,near=S.scr==='B'&&j.thin.includes(k);return `<td><div class="cell ${ok?'ok':''} ${near?'near':''}">${txt}${S.scr==='B'&&k!=='units'?`<small>${(j.m[k]>=0?'+':'')+j.m[k].toFixed(2)}${near?(k==='wind'&&j.strad?' grids disagree':' close'):''}</small>`:''}</div></td>`};
+ const cell=(l,k,txt)=>{const j=J[l.k],ok=j.m[k]>=0,near=S.scr==='B'&&j.live.includes(k);return `<td><div class="cell ${ok?'ok':''} ${near?'near':''}">${txt}${S.scr==='B'&&k!=='units'?`<small>${(j.m[k]>=0?'+':'')+j.m[k].toFixed(2)}${near?(k==='wind'&&j.strad?' grids disagree':' close'):''}</small>`:''}</div></td>`};
  $('tb').innerHTML=L.map(l=>`<tr><td class="k">${l.k}</td>${cell(l,'sun',l.sun.toFixed(1)+'%')}${cell(l,'wind',l.wind.toFixed(2)+'%')}${cell(l,'units',l.units.toLocaleString('en'))}</tr>`).join('');
  const X=v=>40+(v-45)/25*290,Y=v=>12+v/8*200;let g=`<rect x="${X(S.cs)}" y="${Y(0)}" width="${X(70)-X(S.cs)}" height="${Math.max(0,Y(S.cw)-Y(0))}" fill="#e6eef4"/>`;
  if(S.scr==='B')g+=`<rect x="${X(S.cs)}" y="${Y(0)}" width="${Math.min(X(70),X(S.cs+S.ts))-X(S.cs)}" height="${Math.max(0,Y(S.cw)-Y(0))}" fill="#f0e2bd"/><rect x="${X(S.cs)}" y="${Y(Math.max(0,S.cw-S.tw))}" width="${X(70)-X(S.cs)}" height="${Y(S.cw)-Y(Math.max(0,S.cw-S.tw))}" fill="#f0e2bd"/>`;
@@ -109,17 +117,20 @@ function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l
  L.forEach(l=>{const p=J[l.k].pass;g+=`<circle cx="${X(l.sun)}" cy="${Y(l.wind)}" r="${l.k===S.sel?6:4.5}" fill="${p?'#2E5F7F':'#fff'}" stroke="${p?'#2E5F7F':'#6b6b66'}" stroke-width="1.4"/><text x="${X(l.sun)+(l.k==='S4'?-8:8)}" y="${Y(l.wind)+(l.k==='S4'?-8:l.k==='S3'?14:4)}" text-anchor="${l.k==='S4'?'end':'start'}" style="font-weight:600;fill:${p?'#1d1d1d':'#6b6b66'}">${l.k}</text>`});
  $('sc').innerHTML=g;
  const C=checks(s);$('evh').textContent='Evidence behind '+s.k;
- $('ev').innerHTML=[...C.wind,...C.sun].map(c=>{const o=isOpen(s,c);return `<li><span class="dot" style="background:${o?'#c99a2e':'#2E5F7F'}"></span><b>${c.lab}</b><span>${c.txt}${c.open?`<label><input type="checkbox" data-c="${s.k+c.id}" ${done.has(s.k+c.id)?'checked':''}> treat as done</label>`:''}</span></li>`}).join('')
-  +`<li><span class="dot" style="background:#c99a2e"></span><b>Roughness</b><span>with ground roughness z0 of 0.3 m the area above 5 m/s falls to 0.08% or less in every layout</span></li><li><span class="dot" style="background:#c99a2e"></span><b>On site</b><span>no field measurement or wind-tunnel test for this site; the solver was checked against benchmark cases</span></li>`;
- const pass=L.filter(l=>J[l.k].pass),firm=pass.filter(l=>!J[l.k].thin.length);let st,why,tags={};
- if(!pass.length){st='r';why=`<p>No layout meets all three criteria.</p><p class="do">Revise a layout, or reconsider a criterion.</p>`}
- else if(firm.length){st='d';tags={d:firm.map(l=>l.k).join(' · ')};why=`<p>${firm.map(l=>l.k).join(' and ')} ${firm.length>1?'pass':'passes'} with every margin wider than its tolerance.</p><p class="do">The choice can be made on the present results.</p>`}
- else{const acts=[],lines=[];let anyOpen=false,anyMeas=false;const tS=[],tM=[];pass.forEach(l=>{const j=J[l.k],C=checks(l);j.thin.forEach(k=>{
-   if(k==='wind'&&j.strad){anyMeas=true;tM.push(l.k+' wind');lines.push(`${l.k} is under the wind limit on one grid and over it on another`);acts.push(`${l.k}: its wind value is not settled by the grids; collect wind data on the existing site to test the as-built model, then reassess ${l.k}`);return}
-   const op=C[k].filter(c=>isOpen(l,c));lines.push(`${l.k} clears the ${k==='sun'?'sunlight':'wind'} limit by ${j.m[k].toFixed(2)} points`);
-   if(op.length){anyOpen=true;tS.push(l.k+(k==='sun'?' sunlight':' wind'));acts.push(`${l.k}: ${op.map(c=>c.act).join(' and ')}`)}else{anyMeas=true;tM.push(l.k+(k==='sun'?' sunlight':' wind'));acts.push(`${l.k}: the model checks for ${k==='sun'?'sunlight':'wind'} are done; ${k==='sun'?'survey the obstructions on site':'collect wind data on the existing site to test the as-built model'}`)}})});
-  st=(anyOpen?'s':'')+(anyMeas?'m':'');tags={s:tS.join(' · '),m:tM.join(' · ')};why=`<p>${lines.join('; ')}.</p><p class="do">${acts.join('. ')}.</p>`}
- $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','the model cannot settle it'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span>${st.includes(a[0])&&tags[a[0]]?`<em>${tags[a[0]]}</em>`:''}</div>`).join('');
+ $('ev').innerHTML=[...C.wind,...C.sun].map(c=>{const o=isOpen(s,c);return `<li><span class="dot" style="background:${o?'#c99a2e':'#2E5F7F'}"></span><b>${c.lab}</b><span>${c.txt}${c.open?`<label><input type="checkbox" data-c="${key(s,c)}" ${done.has(key(s,c))?'checked':''}> treat as done</label>`:''}</span></li>`}).join('')
+  ;
+ const firm=L.filter(l=>J[l.k].firm),open=L.filter(l=>J[l.k].open);let st,why,tags={};const nm=k=>k==='sun'?'sunlight':'wind',list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+ if(firm.length){st='d';tags={d:firm.map(l=>l.k).join(' · ')};why=`<p>${list(firm.map(l=>l.k))} ${firm.length>1?'pass':'passes'}, and no open check could change that.</p><p class="do">The choice can be made on the present results.</p>`}
+ else if(open.length){const lines=[],sim=[],tS=[],tM=[],mw=[];open.forEach(l=>{const j=J[l.k],C=checks(l),acts=[];j.live.forEach(k=>{
+   lines.push(k==='wind'&&j.strad?`${l.k} is ${l.wind<=S.cw?'under':'over'} the wind limit on one grid and ${l.wind<=S.cw?'over':'under'} it on another`:`${l.k} ${j.m[k]>=0?'clears':'misses'} the ${nm(k)} limit by ${Math.abs(j.m[k]).toFixed(2)} points`);
+   const op=C[k].filter(c=>isOpen(l,c));const mo=op.filter(c=>c.kind==='model');
+   if(mo.length){tS.push(l.k+' '+nm(k));acts.push(...mo.map(c=>c.act))}
+   if(op.some(c=>c.kind==='field')){tM.push(l.k+' '+nm(k));mw.push(l.k)}});
+   if(acts.length)sim.push(`${l.k}: ${list(acts)}`)});
+  st=(sim.length?'s':'')+(mw.length?'m':'');tags={s:tS.join(' · '),m:tM.join(' · ')};
+  why=`<p>${lines.join('; ')}.</p>`+(sim.length?`<p class="do"><b>Simulate.</b> ${sim.join('. ')}.</p>`:'')+(mw.length?`<p class="do"><b>Measure.</b> No wind has been measured on this site: measure it to set the inflow and test the as-built model, then reassess ${list(mw)}.</p>`:'')}
+ else{st='r';why=`<p>No layout passes, and no open check could change that.</p><p class="do">Revise a layout, or reconsider a criterion.</p>`}
+ $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','field evidence is missing'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span>${st.includes(a[0])&&tags[a[0]]?`<em>${tags[a[0]]}</em>`:''}</div>`).join('');
  $('why').innerHTML=why}
 function reset(){S={...D0};done=new Set();draw()}
 ['cs','cw','cu','ts','tw'].forEach(k=>$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;draw()}}));
