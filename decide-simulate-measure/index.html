@@ -36,7 +36,7 @@ td{padding:3px}td.k{font-weight:600;font-size:19px;width:2.4em}
 svg text{font-family:"Crimson Pro",Georgia,serif;font-size:13px;fill:var(--mute)}
 .ev{list-style:none;padding:0;margin:0 0 6px;font-size:15.5px}.ev li{display:grid;grid-template-columns:14px 5.6em 1fr;gap:4px;padding:3px 0;border-top:1px solid var(--rule)}
 .dot{width:9px;height:9px;border-radius:50%;margin-top:7px}.ev b{font-weight:600}.ev label{display:block;font-size:13.5px;color:var(--mute);font-style:italic}
-.next{border-top:1px solid var(--ink);margin-top:20px;padding-top:14px;display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:start}
+.next{border-top:1px solid var(--ink);margin-top:4px;padding-top:12px;display:grid;grid-template-columns:auto 1fr;gap:10px 26px;align-items:start}
 @media(max-width:800px){.next{grid-template-columns:1fr}}
 .states{display:flex;gap:8px;flex-wrap:wrap}.st{border:1px solid var(--rule);padding:8px 14px;min-width:128px;text-align:center;color:var(--mute)}
 .st em{display:block;font-style:normal;font-weight:600;font-size:14px;margin-top:3px}.st b{display:block;letter-spacing:.06em;font-size:16px}.st span{font-size:13.5px}
@@ -44,6 +44,7 @@ svg text{font-family:"Crimson Pro",Georgia,serif;font-size:13px;fill:var(--mute)
 .why p{margin:0 0 4px}.why .do{font-weight:600}
 .foot{color:var(--mute);font-size:14.5px;max-width:96ch;margin-top:22px;border-top:1px solid var(--rule);padding-top:10px}
 body.A .onlyB{display:none}
+.rule{margin:8px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
 </style></head><body><main class="band">
 <p class="cap">Proposed interface · Helio City, Garak-dong, Seoul</p>
 <h1>Decide, simulate or measure</h1>
@@ -52,6 +53,8 @@ body.A .onlyB{display:none}
  <div class="seg" id="scr" role="group" aria-label="Screen"><button data-v="A" aria-pressed="false">Screen A: results only</button><button data-v="B" aria-pressed="true">Screen B: margins and evidence</button></div>
  <button class="btn" id="reset">Reset</button>
 </div>
+<div class="next onlyB"><div><p class="cap">What to do next</p><div class="states" id="states"></div></div><div class="why" id="why"></div></div>
+<p class="note onlyB rule"><b>The proposed rule.</b> Decide: a layout passes, and no open check could change that. Simulate: a result within its tolerance of a limit, or with grids on both sides of it, has an open model check. Measure: the same result rests on a model or inputs with no field evidence. Revise: no layout passes, and no open check could change that.</p>
 <div class="grid">
  <section>
   <p class="cap">Layouts</p><div id="cards"></div>
@@ -74,9 +77,8 @@ body.A .onlyB{display:none}
   <p class="note">Tick a check to see what the rule would say if that check were done and the margin held. Ticking changes no result.</p></div>
  </section>
 </div>
-<div class="next onlyB"><div><p class="cap">What to do next</p><div class="states" id="states"></div></div><div class="why" id="why"></div></div>
-<p class="note onlyB"><b>The proposed rule.</b> Decide: a layout passes, and no open check could change that. Simulate: a result within its tolerance of a limit, or with grids on both sides of it, has an open model check. Measure: the same result rests on a model or inputs with no field evidence. Revise: no layout passes, and no open check could change that.</p>
-<p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. <a href="../">All pages</a></p>
+
+<p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. No image was exported for S3. Page scripted with an AI coding assistant (Claude, Anthropic); questions, data choices and checks by the author. <a href="../">All pages</a></p>
 </main>
 <script>
 const L=[{k:'A',n:'as built',sun:49.62,wind:1.14,units:9758,grid:3,gv:[],img:['sun-A.jpg',null]},
