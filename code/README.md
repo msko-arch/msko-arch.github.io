@@ -1,6 +1,6 @@
 # Code behind the interactive pages
 
-Research code by Minseong Ko, as it was run for the pages on [msko-arch.github.io](https://msko-arch.github.io/). Each folder turns simulation output or public data into the data a page reads. The scripts were written for one project at a time, so paths are placeholders (`DATA/`, `MODEL/`, `WEATHER/`, `SITE/`, `INPUT/`) to point at your own copies of the inputs.
+Research code as it was run for the pages on [msko-arch.github.io](https://msko-arch.github.io/). Each folder turns simulation output or public data into the data a page reads. The scripts were written for one project at a time, so paths are placeholders (`DATA/`, `MODEL/`, `WEATHER/`, `SITE/`, `INPUT/`) to point at your own copies of the inputs.
 
 | Folder | Page | What it does |
 |---|---|---|
@@ -22,4 +22,4 @@ Python 3.10+, NumPy, SciPy, pandas, Matplotlib. The glare study also needs Radia
 
 **Songpa heat table** and **Daeseong five rooms**: see the README in each folder.
 
-Results and their limits are described on each page. The scripts were written with an AI coding assistant (Claude, Anthropic) at the author's direction; see the [root README](../README.md).
+Results and their limits are described on each page. The scripts were written by an AI coding assistant (Claude, Anthropic) at the author's request; who did what is set out in the [root README](../README.md).

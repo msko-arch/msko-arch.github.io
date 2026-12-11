@@ -42,16 +42,22 @@ Each folder's README states what is missing. Nobody has re-run any of the code o
 
 Environment: Python 3.10+, with NumPy, SciPy, pandas, scikit-learn and geopandas, plus the libraries each README names. The simulations used OpenFOAM and Radiance.
 
-## My part and the AI assistant's part
+## Who did what
 
-**My part:**
-- the research questions;
-- the design projects and their models;
-- the thesis CFD cases;
-- the choice of data and methods;
-- checking every result against my portfolio and thesis.
+This account is based on the working records: the session histories, the recorded analysis notebook and the file timestamps.
 
-**The AI assistant's part (Claude, Anthropic):** I wrote the page code and the scripts in `code/` with this assistant, and each page says so in its footer.
+**Code.** Claude (Anthropic) wrote every script in `code/` and the code of every page during my working sessions, at my request. The records show each file being created there:
+- `daeseong-five-rooms/` and one Songpa cell (`nested_air_models_cell604.py`) were written in a recorded analysis notebook;
+- the rest were written in session workspaces.
+
+**Runs.**
+- The thesis CFD behind Air in motion and New Era openings ran on my own computer in OpenFOAM through Butterfly. I built the models in Rhino/Grasshopper and ran the cases; the batch files and several case settings were prepared with Claude.
+- The Radiance runs for the Solaris pages and the Songpa and Daeseong analyses ran in the sessions themselves.
+
+**Questions, data and checks.**
+- My part was the research questions and the design projects and models each page is about.
+- Methods and data sources were proposed and discussed in the sessions. Which ones were used, and which results are shown, was my decision.
+- Cross-checks against the thesis and the portfolio, such as the comparison behind the Air in motion note, were run by Claude at my request. I reviewed them before anything was published.
 
 ## Use
 
