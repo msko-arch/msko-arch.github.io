@@ -80,13 +80,13 @@ body.A .onlyB{display:none}
  </section>
 </div>
 
-<p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. The S3 images and the winter wind map of A are taken from the paper (Figures 16, 21c and 6b); those wind maps use the paper's 0–8.5 m/s scale. Page scripted with an AI coding assistant (Claude, Anthropic); questions, data choices and checks by the author. <a href="../">All pages</a></p>
+<p class="foot">Sunlight, wind and modelled unit counts are results of the Helio City layout study (Kim, Gil and Ko, Sustainability 2026, 18, 11645: winter-solstice sun at one point per living-room window, 15-minute step; winter WNW wind, 5.4 m/s, read at 1.5 m). The criteria and tolerances are set here by the user; a tolerance is not a computed confidence interval. The rule that turns margins and evidence into decide, simulate, measure or revise is a proposal to be tested, not a finding. The winter wind maps are taken from the paper (Figure 6b for A, Figure 21a, c and d for S1, S3 and S4), all on its 0–8.5 m/s scale with a white line at 5 m/s; the S3 sunlight image is Figure 16. Page scripted with an AI coding assistant (Claude, Anthropic); questions, data choices and checks by the author. <a href="../">All pages</a></p>
 </main>
 <script>
 const L=[{k:'A',n:'as built',sun:49.62,wind:1.14,units:9758,grid:3,gv:[],img:['sun-A.jpg','wind-A.jpg'],fw:'Figure 6b'},
-{k:'S1',n:'set for winter sun',sun:67.46,wind:7.39,units:10193,grid:3,gv:[],img:['sun-S1.jpg','wind-S1.jpg']},
+{k:'S1',n:'set for winter sun',sun:67.46,wind:7.39,units:10193,grid:3,gv:[],img:['sun-S1.jpg','wind-S1.jpg'],fw:'Figure 21a'},
 {k:'S3',n:'opened to the wind',sun:65.41,wind:2.64,units:10270,grid:0,gv:[],img:['sun-S3.jpg','wind-S3.jpg'],fs:'Figure 16',fw:'Figure 21c'},
-{k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22],img:['sun-S4.jpg','wind-S4.jpg']}];
+{k:'S4',n:'height added back',sun:64.22,wind:2.42,units:10674,grid:3,gv:[3.22],img:['sun-S4.jpg','wind-S4.jpg'],fw:'Figure 21d'}];
 const D0={cs:64,cw:3,cu:10000,ts:1,tw:0.5,sel:'S4',scr:'B'};let S,done;
 const $=id=>document.getElementById(id);
 function strad(l){return l.gv.some(v=>(v>S.cw)!==(l.wind>S.cw))}
