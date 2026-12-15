@@ -28,6 +28,7 @@ button:focus-visible{outline:2px solid var(--still);outline-offset:2px}
 .lab{color:var(--mute);font-size:15px;font-style:italic}
 .row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--rule);padding:7px 0}
 .row b{font-weight:600;font-size:21px;white-space:nowrap}
+.grp{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 6px}
 .hour{background:var(--panel);padding:12px 14px;margin-top:14px;min-height:226px}
 .hour h3{margin:0 0 4px;font-weight:600;font-size:19px}
 .hour .st{font-weight:600}
@@ -63,10 +64,12 @@ a{color:var(--breeze)}
   </div>
  </div>
  <aside>
+  <p class="grp" id="gSel">Selected summer</p>
   <div class="fig"><div class="big" id="fBreeze">–</div><div class="lab" id="fBreezeL">of warm hours with a felt breeze</div></div>
   <div class="row"><b id="fHot">–</b><span class="lab">hours of air above 31 °C let in</span></div>
   <div class="row"><b id="fOpen">–</b><span class="lab">hours open, simulated wind directions</span></div>
-  <div class="row"><b id="fAll">–</b><span class="lab">felt breeze, all ten summers</span></div>
+  <p class="grp" id="gAll" style="margin-top:16px">All ten summers</p>
+  <div class="row" style="border-top-color:var(--ink)"><b id="fAll">–</b><span class="lab">of warm hours with a felt breeze</span></div>
   <div class="hour" id="hour" aria-live="polite"><h3>Point at an hour</h3><div class="lab">The weather, what the rule decides and the estimated air speed where people sit.</div></div>
  </aside>
 </div>
@@ -113,8 +116,11 @@ function draw(){
  s+=`<rect id="hl" x="-50" y="-50" width="${CW-0.6}" height="${CH-0.6}" fill="none" stroke="var(--ink)" stroke-width="1.6"/></svg>`;
  $('cal').innerHTML=s;
  const st=stats(rows),all=stats(D.rows);
- $('fBreeze').textContent=st.pct.toFixed(0)+' %';$('fBreezeL').textContent=`of warm hours with a felt breeze, summer ${S.yr}`;
- $('fHot').textContent=st.hot.toLocaleString('en')+' h';$('fOpen').textContent=st.op.toLocaleString('en')+' h';$('fAll').textContent=all.pct.toFixed(0)+' %';
+ // below 1 % one decimal is kept, so a small share is not shown as none; exactly 0 stays 0
+ const pc=v=>(v===0?'0':v<1?v.toFixed(1):v.toFixed(0))+' %',yrs=D.rows.map(r=>r[0]);
+ $('gSel').textContent=`Selected summer · ${S.yr}`;$('gAll').textContent=`All ten summers · ${Math.min(...yrs)}–${Math.max(...yrs)}`;
+ $('fBreeze').textContent=pc(st.pct);$('fBreezeL').textContent='of warm hours with a felt breeze';
+ $('fHot').textContent=st.hot.toLocaleString('en')+' h';$('fOpen').textContent=st.op.toLocaleString('en')+' h';$('fAll').textContent=pc(all.pct);
  const svg=$('cal').querySelector('svg');
  const pick=ev=>{const t=ev.target.closest('rect[data-k]');if(t)show(t)};
  svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);

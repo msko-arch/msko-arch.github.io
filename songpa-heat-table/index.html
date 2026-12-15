@@ -57,6 +57,7 @@ button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 <div class="row"><b id="a65">0</b><span class="lab">people aged 65+ present in the changed cells</span></div>
 <div class="row"><b id="hc">0</b><span class="lab">cells above +4 °C, now → after</span></div>
 <div class="pre"><button data-p="bangi">Plant Bangi-dong</button><button data-p="hot">Cool roofs on the hottest fifth</button><button data-p="rebuild">Rebuild Bangi-dong</button></div>
+<p class="lab" style="margin:6px 0 0">Compare individual scenarios or paint your own combination on the map.</p>
 <div class="act"><button id="undo">Undo</button><button id="clear">Clear</button></div>
 </div>
 </div>
@@ -99,7 +100,8 @@ document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>
 document.getElementById('undo').addEventListener('click',()=>{if(hist.length){const s=hist.pop();s.forEach((v,k)=>st[k]=v);draw()}});
 document.getElementById('clear').addEventListener('click',()=>{hist.push(st.slice());st.fill('');draw()});
 const q=cells.map(c=>c.t).sort((a,b)=>a-b)[Math.floor(cells.length*0.8)];
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{hist.push(st.slice());const p=b.dataset.p;
+// a scenario replaces what is on the map (Undo brings it back); painting by hand still combines measures
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{hist.push(st.slice());if(hist.length>50)hist.shift();st.fill('');const p=b.dataset.p;
  cells.forEach((c,k)=>{if(p==='bangi'&&c.z==='b')st[k]='G';if(p==='rebuild'&&c.z==='b')st[k]='R';if(p==='hot'&&c.t>=q&&c.ndvi<0.35)st[k]='C'});draw()}));
 cells.forEach((c,k)=>{if(c.z==='b')st[k]='G'});
 draw();

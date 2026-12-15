@@ -124,8 +124,9 @@ function draw(){
  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
  if(hour){const c=v=>S[v].filter(q=>q>=st.thr).length;
    $('#fBig').textContent=st.v===2?`${c(0)} → ${c(1)}`:`${c(Math.min(st.v,1))} of ${n}`;$('#fLab').textContent=st.v===2?'desks in glare, curtain wall → Solaris, this hour':'desks in glare this hour';}
- else{const a=mean(S[0]),b=mean(S[1]);$('#fBig').textContent=st.v===2?`${a.toFixed(1)} → ${b.toFixed(1)} %`:`${(st.v?b:a).toFixed(1)} %`;
-   $('#fLab').textContent=st.v===2?'of desk-hours with glare, curtain wall → Solaris':'of desk-hours with glare, whole floor';}
+ else{const a=mean(S[0]),b=mean(S[1]),d=(+b.toFixed(1))-(+a.toFixed(1));   // difference from the two shown values, so the three numbers agree
+   $('#fBig').innerHTML=st.v===2?`${d>0?'+':d<0?'−':''}${Math.abs(d).toFixed(1)}<span style="font-size:.42em;font-weight:400"> percentage points</span>`:`${(st.v?b:a).toFixed(1)} %`;
+   $('#fLab').textContent=st.v===2?`${a.toFixed(1)} % → ${b.toFixed(1)} % of desk-hours with glare, curtain wall → Solaris`:'of desk-hours with glare, whole floor';}
  // table by facade
  let rows='';for(const f of'SENW'){const ix=DATA.desks.map((d,i)=>d.f===f?i:-1).filter(i=>i>=0);
    const g=v=>hour?`${ix.filter(i=>S[v][i]>=st.thr).length}`:mean(ix.map(i=>S[v][i])).toFixed(1);

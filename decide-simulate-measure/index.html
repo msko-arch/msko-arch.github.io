@@ -23,10 +23,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .v.pass{color:var(--accent);font-weight:600}.v.near{color:var(--och);font-weight:600}.v.fail{color:var(--mute)}
 .sl{margin:0 0 14px}.sl label{display:flex;justify-content:space-between;font-size:16px}.sl output{font-weight:600}
 .sl input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
-.tol{font-size:14px;color:var(--och);display:flex;align-items:center;gap:6px}.tol input{width:4.2em;font:inherit;font-size:14px;padding:1px 4px;border:1px solid var(--rule)}
+.tol{font-size:14px;color:var(--och);display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tol input{width:4.2em;font:inherit;font-size:14px;padding:1px 4px;border:1px solid var(--rule)}
+.tol input[aria-invalid=true]{border-color:var(--red);color:var(--red)}.tol .msg{flex-basis:100%;color:var(--red);font-size:13.5px}.tol .msg:empty{display:none}
 .note{font-size:14px;color:var(--mute);font-style:italic}
 figure{margin:0 0 14px}figure img{width:100%;display:block;border:1px solid var(--rule)}figcaption{font-size:15px;margin-top:5px}
 .nopic{background:var(--panel);border:1px dashed var(--rule);padding:26px 14px;color:var(--mute);font-style:italic;margin-bottom:14px}
+.nopic dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:12px 0 0;font-style:normal;color:var(--ink)}.nopic dt{color:var(--mute)}.nopic dd{margin:0;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:16px;margin-bottom:6px}
 th{font-weight:400;font-style:italic;color:var(--mute);text-align:left;padding:3px 6px;font-size:14px}
 td{padding:3px}td.k{font-weight:600;font-size:19px;width:2.4em}
@@ -60,9 +62,9 @@ body.A .onlyB{display:none}
   <p class="cap">Layouts</p><div id="cards"></div>
   <p class="cap" style="margin-top:16px">Criteria</p>
   <div class="sl"><label for="cs">winter sun ≥ <output id="cso"></output></label><input type="range" id="cs" min="45" max="70" step="0.5">
-   <div class="tol onlyB">close call under <input type="number" id="ts" min="0" max="5" step="0.1"> points</div></div>
+   <div class="tol onlyB">close call under <input type="text" inputmode="decimal" id="ts" data-min="0" data-max="5" aria-describedby="tsm"> points <span class="msg" id="tsm" aria-live="polite"></span></div></div>
   <div class="sl"><label for="cw">ground above 5 m/s ≤ <output id="cwo"></output></label><input type="range" id="cw" min="0" max="8" step="0.1">
-   <div class="tol onlyB">close call under <input type="number" id="tw" min="0" max="3" step="0.1"> points</div></div>
+   <div class="tol onlyB">close call under <input type="text" inputmode="decimal" id="tw" data-min="0" data-max="3" aria-describedby="twm"> points <span class="msg" id="twm" aria-live="polite"></span></div></div>
   <div class="sl"><label for="cu">modelled dwelling units ≥ <output id="cuo"></output></label><input type="range" id="cu" min="9500" max="11000" step="50"></div>
   <p class="note onlyB">Moving a criterion changes which layouts pass. It does not change how sure the numbers are.</p>
  </section>
@@ -102,13 +104,13 @@ function judge(l){const m={sun:l.sun-S.cs,wind:S.cw-l.wind,units:l.units-S.cu};c
  return{m,pass,close,live,strad:sd,firm:pass&&!live.length,out,open:!out&&live.length>0}}
 function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l=>[l.k,judge(l)]));
  $('cso').textContent=S.cs+'%';$('cwo').textContent=S.cw.toFixed(1)+'%';$('cuo').textContent=S.cu.toLocaleString('en');
- ['cs','cw','cu','ts','tw'].forEach(k=>$(k).value=S[k]);
+ ['cs','cw','cu','ts','tw'].forEach(k=>{const e=$(k);if(e!==document.activeElement||e.type==='range'){e.value=S[k];if(e.dataset.max){e.removeAttribute('aria-invalid');$(k+'m').textContent=''}}});
  $('scr').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.scr));
  $('cards').innerHTML=L.map(l=>{const j=J[l.k];const v=j.pass?(j.live.length?['near','passes, close call']:['pass','passes']):(j.open?['near','fails, close call']:['fail','fails']);
   return `<button class="card" data-k="${l.k}" aria-pressed="${l.k===S.sel}"><b>${l.k}</b>${l.n}<span class="v ${S.scr==='B'?v[0]:''}">${S.scr==='B'?v[1]:(j.pass?'passes':'fails')}</span><span class="n">${l.sun.toFixed(1)}% sun · ${l.wind.toFixed(2)}% wind · ${l.units.toLocaleString('en')} units</span></button>`}).join('');
  const s=L.find(l=>l.k===S.sel);
- $('view').innerHTML=`<p class="cap">In view: ${s.k}, ${s.n}</p>`+(s.img[0]?`<figure><img src="${s.img[0]}" alt="Model of layout ${s.k} coloured by consecutive hours of winter-solstice sun on each window"><figcaption>Winter-solstice sun on each living-room window, blue 0 h to yellow 4 h: ${s.sun.toFixed(1)}% reach two consecutive hours</figcaption></figure>`:`<div class="nopic">No sunlight image was exported for ${s.k}; the numbers are in the table.</div>`)
-  +(s.img[1]?`<figure><img src="${s.img[1]}" alt="Plan of winter wind speed at 1.5 m for layout ${s.k}"><img src="wind-scale.jpg" alt="Colour scale of wind speed" style="border:0;max-width:420px;margin-top:4px"><figcaption>Winter wind at 1.5 m, WNW 5.4 m/s: ${s.wind.toFixed(2)}% of the ground above 5 m/s</figcaption></figure>`:`<div class="nopic">No wind map was exported for ${s.k}; the numbers are in the table.</div>`);
+ $('view').innerHTML=`<p class="cap">In view: ${s.k}, ${s.n}</p>`+(!s.img[0]&&!s.img[1]?`<div class="nopic">Numerical results available. Spatial fields were not exported for this layout.<dl><dt>Winter sunlight</dt><dd>${s.sun.toFixed(2)}%</dd><dt>Ground above 5 m/s</dt><dd>${s.wind.toFixed(2)}%</dd><dt>Modelled units</dt><dd>${s.units.toLocaleString('en')}</dd><dt>Wind margin</dt><dd>${(S.cw-s.wind>=0?'+':'')+(S.cw-s.wind).toFixed(2)} points</dd></dl></div>`:'')+(!s.img[0]&&!s.img[1]?'':s.img[0]?`<figure><img src="${s.img[0]}" alt="Model of layout ${s.k} coloured by consecutive hours of winter-solstice sun on each window"><figcaption>Winter-solstice sun on each living-room window, blue 0 h to yellow 4 h: ${s.sun.toFixed(1)}% reach two consecutive hours</figcaption></figure>`:`<div class="nopic">No sunlight image was exported for ${s.k}; the numbers are in the table.</div>`)
+  +(!s.img[0]&&!s.img[1]?'':s.img[1]?`<figure><img src="${s.img[1]}" alt="Plan of winter wind speed at 1.5 m for layout ${s.k}"><img src="wind-scale.jpg" alt="Colour scale of wind speed" style="border:0;max-width:420px;margin-top:4px"><figcaption>Winter wind at 1.5 m, WNW 5.4 m/s: ${s.wind.toFixed(2)}% of the ground above 5 m/s</figcaption></figure>`:`<div class="nopic">No wind map was exported for ${s.k}; the numbers are in the table.</div>`);
  const cell=(l,k,txt)=>{const j=J[l.k],ok=j.m[k]>=0,near=S.scr==='B'&&j.live.includes(k);return `<td><div class="cell ${ok?'ok':''} ${near?'near':''}">${txt}${S.scr==='B'&&k!=='units'?`<small>${(j.m[k]>=0?'+':'')+j.m[k].toFixed(2)}${near?(k==='wind'&&j.strad?' grids disagree':' close'):''}</small>`:''}</div></td>`};
  $('tb').innerHTML=L.map(l=>`<tr><td class="k">${l.k}</td>${cell(l,'sun',l.sun.toFixed(1)+'%')}${cell(l,'wind',l.wind.toFixed(2)+'%')}${cell(l,'units',l.units.toLocaleString('en'))}</tr>`).join('');
  const X=v=>40+(v-45)/25*290,Y=v=>12+v/8*200;let g=`<rect x="${X(S.cs)}" y="${Y(0)}" width="${X(70)-X(S.cs)}" height="${Math.max(0,Y(S.cw)-Y(0))}" fill="#e6eef4"/>`;
@@ -135,7 +137,16 @@ function draw(){document.body.className=S.scr;const J=Object.fromEntries(L.map(l
  $('states').innerHTML=[['d','DECIDE','a pass holds'],['s','SIMULATE','a model check is open'],['m','MEASURE','field evidence is missing'],['r','REVISE','nothing passes']].map(a=>`<div class="st ${a[0]} ${st.includes(a[0])?'on':''}"><b>${a[1]}</b><span>${a[2]}</span>${st.includes(a[0])&&tags[a[0]]?`<em>${tags[a[0]]}</em>`:''}</div>`).join('');
  $('why').innerHTML=why}
 function reset(){S={...D0};done=new Set();draw()}
-['cs','cw','cu','ts','tw'].forEach(k=>$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;draw()}}));
+['cs','cw','cu'].forEach(k=>$(k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[k]=v;draw()}}));
+// Tolerances: typed text is read only when it is a whole number in range; an unfinished entry ("0.", "") or an
+// out-of-range one leaves the rule on its last valid value, and leaving the field puts that value back.
+function tolRead(e){const t=e.value.trim(),lo=+e.dataset.min,hi=+e.dataset.max;
+ if(!/^\d*\.?\d*$/.test(t)||t===''||t==='.')return{ok:false,msg:t===''?'':`enter a number from ${lo} to ${hi}`};
+ const v=parseFloat(t);return v>=lo&&v<=hi?{ok:true,v:Math.round(v*100)/100}:{ok:false,msg:`enter a number from ${lo} to ${hi}`}}
+['ts','tw'].forEach(k=>{const e=$(k);
+ e.addEventListener('input',()=>{const r=tolRead(e);e.setAttribute('aria-invalid',!r.ok&&!!r.msg);$(k+'m').textContent=r.ok?'':r.msg||'';if(r.ok&&r.v!==S[k]){S[k]=r.v;draw()}});
+ e.addEventListener('change',()=>{const r=tolRead(e);if(r.ok)S[k]=r.v;e.value=S[k];e.removeAttribute('aria-invalid');$(k+'m').textContent='';draw()});
+ e.addEventListener('keydown',ev=>{if(ev.key==='Enter')e.blur()})});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.sel=b.dataset.k;draw()}});
 $('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.scr=b.dataset.v;draw()}});
 $('ev').addEventListener('change',e=>{const c=e.target.dataset.c;if(c){e.target.checked?done.add(c):done.delete(c);draw()}});

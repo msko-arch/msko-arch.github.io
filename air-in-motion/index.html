@@ -25,6 +25,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(16px,3vw,40px);align-items:start}
 .stage{position:relative;width:100%;background:var(--panel)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .load{position:absolute;left:0;right:0;top:0;margin:0;padding:10px 14px;color:var(--mute);font-style:italic;font-size:16px;z-index:2}.stage .load:empty{display:none}
+.stage .load button{font:inherit;font-style:normal;font-size:15px;margin-left:10px;padding:2px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.wrap.busy .stage canvas,.wrap.busy .fig,.wrap.busy #rows{opacity:.3}
 .timebar{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .timebar input{width:min(380px,55vw);accent-color:var(--ink)}
 .timebar output{font-weight:600;min-width:7em}
@@ -59,7 +62,7 @@ a{color:var(--accent)}
 </div>
 <div class="wrap">
  <div>
-  <div class="stage" id="stage"><canvas id="bg"></canvas><canvas id="fx"></canvas><canvas id="ov"></canvas></div>
+  <div class="stage" id="stage"><canvas id="bg"></canvas><canvas id="fx"></canvas><canvas id="ov"></canvas><p class="load" id="load" role="status" aria-live="polite"></p></div>
   <div class="timebar">
    <button class="play" id="play" aria-pressed="true">pause</button>
    <span id="tgrp"><label for="t" class="lab">simulated time</label> <input type="range" id="t" min="0" max="2280" step="10" value="2280"> <output id="tout"></output></span>
@@ -96,8 +99,10 @@ const FAM=[['Main comparison',[['A','A existing shed'],['B','B mass, flat roof �
 const LAB={};FAM.forEach(f=>f[1].forEach(([k,l])=>LAB[k]=l));
 const cache={},bins={};
 const unpack=(u8,n)=>{const m=new Uint8Array(n);for(let i=0;i<n;i++)m[i]=(u8[i>>3]>>(7-(i&7)))&1;return m};
-const segc={};async function getseg(name){if(!segc[name])segc[name]=fetch('d/'+name+'.json').then(r=>r.json());return segc[name]}
-async function getbin(name){if(!bins[name])bins[name]=fetch('d/'+name+'.bin').then(r=>r.arrayBuffer());return bins[name]}
+// a failed request is dropped from the cache so that a retry fetches it again
+const ok=r=>{if(!r.ok)throw new Error(r.status+' '+r.url);return r};
+const segc={};async function getseg(name){if(!segc[name])segc[name]=fetch('d/'+name+'.json').then(ok).then(r=>r.json()).catch(e=>{delete segc[name];throw e});return segc[name]}
+async function getbin(name){if(!bins[name])bins[name]=fetch('d/'+name+'.bin').then(ok).then(r=>r.arrayBuffer()).catch(e=>{delete bins[name];throw e});return bins[name]}
 async function field(){
  if(st.view==='sol'){const k='sol'+st.sol;if(!cache[k]){const g=D.solgrid,c=D.sol[st.sol],n=g.nx*g.nz,mb=Math.ceil(n/8),buf=await getbin('sol_'+st.sol),nf=c.nf;
    const m=unpack(new Uint8Array(buf,0,mb),n);
@@ -193,7 +198,12 @@ function info(){const f=F;let h='';
    $('#speedl').textContent='air shown 12× faster than real time';$('#tgrp').hidden=true;
    $('#key').innerHTML=`<span>speed</span><span>0</span><i class="ramp" style="background:linear-gradient(90deg,${[0,.5,1,1.5].map(s=>`rgb(${scol(s)})`)})"></i><span>1.5 m/s or more</span><span>lines: walls cut at this level</span>`}
  $('#rows').innerHTML=h}
-async function rebuild(){F=await field();$('#gsol').hidden=st.view!=='sol';$('#gne').hidden=st.view==='sol';$('#gwd').hidden=st.view==='sol';if(st.view!=='sol')syncWind();
+// Each rebuild gets a number; only the latest one may draw, so a slow earlier request that arrives late is ignored
+// and the field, particles, key, figures and time bar always belong to the buttons shown as selected.
+let req=0;
+async function rebuild(){const my=++req,wrap=document.querySelector('.wrap'),slow=setTimeout(()=>{if(my===req){wrap.classList.add('busy');$('#load').textContent='Loading airflow field…'}},120);
+ let f;try{f=await field()}catch(e){clearTimeout(slow);if(my!==req)return;wrap.classList.add('busy');$('#load').innerHTML='Could not load this airflow field.<button type="button" id="retry">Retry</button>';$('#retry').onclick=rebuild;console.warn(e);return}
+ clearTimeout(slow);if(my!==req)return;wrap.classList.remove('busy');$('#load').textContent='';F=f;$('#gsol').hidden=st.view!=='sol';$('#gne').hidden=st.view==='sol';$('#gwd').hidden=st.view==='sol';if(st.view!=='sol')syncWind();
  if(F.kind==='sol'){$('#t').min=F.times[0];$('#t').max=F.times[F.nf-1];$('#t').step=10;st.t=Math.min(Math.max(st.t,F.times[0]),F.times[F.nf-1]);$('#t').value=st.t;showT()}
  layout();drawBG();initP();info()}
 function buildCases(){$('#cne').innerHTML=FAM.map(([f,cs])=>`<div><div class="fam">${f}</div><div class="seg">${cs.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===st.ne}">${l}</button>`).join('')}</div></div>`).join('');
